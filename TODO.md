@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `a71944d9d3027af657efb650092626c8b5f18f91` (4.2.3 signing fix) | [49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282): in progress (backend, signing preflight, mock tests, Rust success; build/sign đang chạy); v4.2.1 [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637) success |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771): success; MSI artifact [17011465352](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17011465352); v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test + package + verify success; MSI artifact 17009649469 |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `61fc4f5b61b0f937fbed96d1c7921c1fea0b44a4` (0.4 merged playback + resume) | [49821695725](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725): in progress; v0.3 [MSI 17011465352](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17011465352) success |
 
 ### Tải APK hiện tại — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
@@ -110,15 +110,15 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [ ] Sandbox/permission model, kiểm tra hash/version, explicit trust, tránh chạy tùy tiện mã từ repository; không tự động execute code chưa tin cậy.
 - [ ] Chỉ công bố provider được kiểm thử; phần không hỗ trợ phải báo lý do.
 
-### 0.4 — tìm kiếm & phát (sau khi xác minh lab và chọn provider được phép)
-- [ ] Search provider đồng thời có timeout/cancel, merge kết quả, danh sách tập chính xác, preserve opaque IDs.
-- [ ] Tích hợp libmpv headers/subtitles, seek/EOF error guard riêng Windows bridge; không sao chép nguyên Android engine.
-- [ ] Runtime playback test với nguồn được phép và test file local.
-
-### 0.5 — tiến độ xem & đa thiết bị
-- [ ] Thống nhất ID phim/tập ổn định giữa Mobile/Desktop, lưu position/duration/completion, resume/local offline queue, xử lý xung đột.
-- [ ] Dùng backend được cấp phép, profile isolation; kiểm thử đăng nhập hai nền tảng, đồng bộ qua các phiên, xoá dữ liệu.
-- [ ] Đánh giá hiệu năng/reduced motion, cache, JDK/native memory; tách package identity và ký MSI thích hợp.
+### 0.4 — gộp tìm kiếm, playback và tiến độ xem (trước đây 0.4 + 0.5)
+- [x] Push commit 61fc4f5b61b0f937fbed96d1c7921c1fea0b44a4, version 0.4.0/code 47; CI [49821695725](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725) đang chạy.
+- [x] Search đồng thời provider Kotlin JVM biên dịch sẵn; giới hạn/timeout/cancel riêng, merge kết quả và không bỏ kết quả khi một provider lỗi. Fixture 3 tập vẫn bảo toàn payload.
+- [x] Provider open media Big Buck Bunny (Blender Foundation CC BY 3.0, nguồn W3C test MP4 HTTPS, attribution và license trong UI/README). Chỉ URL cố định đã đăng ký; không chạy CS3 Android/DEX tải về.
+- [x] Lab search Big Buck Bunny > Play / Resume hoặc Play from beginning. Tạo PlayerLaunch qua player Nuvio, dùng WatchProgressRepository/profile hiện hành và ID ổn định cs3open:blender:big-buck-bunny:2008; route Continue Watching mở đúng nguồn, không qua metadata/stream resolver khác. Thêm test search/resolve, ID sai, nguồn giả, resume/restart/completed. Chờ CI.
+- [ ] Kiểm thử Windows 17/12/2026 theo người dùng: cài đè v0.3, mở Settings > Plugins > CloudStream > JVM runtime lab & open media, search Big Buck Bunny, phát/tua/pause/thoát, mở lại app và resume qua lab/Home. Test fixture Desktop, profile switch, login, mạng lỗi. Chưa xác minh URL HTTPS playable thực tế.
+- [ ] Provider ngoài lab hợp pháp có mã nguồn/quyền (source adapter, không DEX), search toàn ứng dụng, headers/subtitles, seek/EOF guard chỉ sau tái hiện lỗi.
+- [ ] Đồng bộ Android–Windows: adapter Android phải dùng cùng ID, xác minh backend/profile chính thức và tiến độ giữa hai thiết bị. Tận dụng sync hiện có, chưa xác minh remote schema chấp nhận ID mới hoặc restore metadata; không thêm backend mới. Kiểm thử conflict/offline/delete.
+- [ ] Tối ưu reduced motion, cache, JDK/native memory; ký MSI nếu cần. Việc này có thể là v0.5 sau khi 0.4 ổn định.
 
 ## 4. Cách làm việc sau compact
 1. Mở file TODO từ nhánh project-tracking; đọc 2 nhánh code/commit mới nhất qua GitHub.
@@ -144,3 +144,5 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - Desktop v0.3 CI PASS toàn bộ, MSI artifact 17011465352; gửi link cho người dùng, test Windows v0.3 (Settings > Plugins > CloudStream > JVM runtime lab: search Desktop, chọn demo, resolve 3 tập), kiểm tra upgrade giữ catalog, backend login nếu đã cấp quyền. Sau kiểm chứng tiến v0.4: adapter JVM từ provider được phép, tích hợp search/playback, không tuyên bố chạy Android DEX trên JVM.
 - Android v4.2.3 CI 49819231282: preflight backend, 4 mock test, signing pin và Rust đều PASS, build/sign đang chạy; chưa có artifact. Ưu tiên kiểm tra run đó trước, nếu fail đọc log job 153496746372, sửa lỗi cụ thể và push fast-forward trên feature/cs3-stable-signing. Không đổi khóa, pin certificate, application ID, backend hoặc secret. Nếu thành công gửi artifact ARM64 và xác minh upgrade dữ liệu; bản ký cũ khác chứng chỉ có thể cần sao lưu và chuyển một lần.
 - Người dùng thường dùng điện thoại, ưu tiên sửa trực tiếp GitHub và cung cấp link artifact thật. Không tự force push hoặc merge. File này là nguồn bàn giao, kiểm tra trạng thái remote mới nhất trước khi tiếp tục. Không chứa bí mật.
+
+- 16/12/2026: Người dùng yêu cầu gộp Desktop v0.4 + v0.5 thành v0.4, test Windows ngày 17/12. Đã push 9 file và xác minh đúng nội dung; CI 49821695725 đang chạy. Android v4.2.3 49819231282 vẫn build/sign, không có artifact mới khi kiểm tra.
