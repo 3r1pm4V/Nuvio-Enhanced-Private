@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-v4.2` | `d23a968e8354cfdb9d8d3bf527775047de2ea241` (4.2.1) | [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637): success |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](undefined): pending; v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test catalog success, đang package MSI |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771): pending; v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test catalog success, đang package MSI |
 
 ### Tải APK hiện tại — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
