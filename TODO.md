@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-v4.2` | `d23a968e8354cfdb9d8d3bf527775047de2ea241` (4.2.1) | [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637): success |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `aaef2a6564823c4d68303a661a142be0a155e908` (0.1 CI fix) | [49813170881](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49813170881): queued; MSI chưa tạo |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `aaef2a6564823c4d68303a661a142be0a155e908` (0.1 CI fix) | [49813170881](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49813170881): **success**, test catalog + MSI thành công |
 
 ### Tải APK hiện tại — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
@@ -46,7 +46,7 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - [x] Nhánh riêng `feature/cs3-stable-signing` từ v4.2.1; v4.2.2, commit `ecdb1440dd7b4e2c57b0fcea1fbb2dbdb4937d73`. Không sửa nhánh v4.2 cũ.
 - [x] CI nhận signing bundle từ secret `NUVIO_ENHANCED_SIGNING_BUNDLE`; giữ application ID, tăng versionCode theo 1000 + GitHub run number, pin SHA-256 certificate công khai, kiểm chứng 4 APK bằng apksigner + aapt, không fallback khóa debug ngẫu nhiên. Script đọc/kiểm bundle đã test với khóa tạm và khóa thật.
 - [x] Chủ repo chọn My tạo khóa riêng; đã tạo và cung cấp file bí mật cho chủ repo. Không đưa nội dung khóa/mật khẩu, private file hoặc link của nó vào GitHub/TODO.
-- [ ] Người dùng thêm **một secret** vào Settings > Secrets and variables > Actions > New repository secret. Không gửi nội dung khóa qua chat hoặc commit. Run [49814529921](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49814529921) chưa xác nhận có secret, có thể fail sớm; sau khi thêm secret re-run đúng commit/branch. 
+- [x] Người dùng báo đã thêm **một secret** vào Settings > Secrets and variables > Actions. My đã re-run failed jobs của [49814529921](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49814529921) trên đúng commit ecdb1440; GitHub xác nhận yêu cầu thành công, job mới 153482666587 queued. Secret chưa được xác minh bởi CI; không in giá trị bí mật.
 - [ ] Kiểm chứng CI build, APK package ID/versionCode và public fingerprint; lấy link artifact ARM64 thật.
 - [ ] Bản v4.2.1 đã cài dùng khóa debug cũ; nếu không có chính xác private key cũ thì phải sao lưu dữ liệu/repo URL/plugin rồi gỡ **một lần cuối** để cài bản ký mới. Không hứa giữ dữ liệu qua uninstall. Không gỡ trước khi bản mới build thành công.
 - [ ] Kiểm thử ít nhất hai build ký cùng khóa: cài đè giữ nguyên repo/plugin/progress, xác minh Android update chấp nhận; tiếp tục dùng đúng secret và workflow, sao lưu khóa riêng bảo mật.
@@ -83,8 +83,8 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [x] CI `.github/workflows/enhanced-desktop-windows.yml`: Windows 2022, Git LFS libmpv, JDK 25, WebView2 SDK, desktopTest filter, packageReleaseMsi.
 - [x] Run 49812325707 đã hoàn tất checkout, LFS, Java, Gradle, WebView2 SDK.
 - [x] Run 49812325707 thất bại ở :composeApp:generateRuntimeConfigs do local.properties không tồn tại (Gradle validation); test CS3 chưa thực thi, MSI bị skip.
-- [x] Sửa workflow: tạo local.properties rỗng trước test nếu chưa tồn tại; push commit aaef2a6564823c4d68303a661a142be0a155e908, run mới 49813170881 queued. Không thêm credentials.
-- [ ] Theo dõi test CS3 và package MSI ở run mới; sửa lỗi build cụ thể nếu có. Sau success lấy artifact thật, không nói có MSI khi chưa có.
+- [x] Sửa workflow: tạo local.properties rỗng trước test nếu chưa tồn tại; push commit aaef2a6564823c4d68303a661a142be0a155e908, run mới 49813170881 đã success. Không thêm credentials.
+- [x] Run 49813170881 success; bước test CS3 catalog, đóng gói và verify MSI đều success. Artifact [MSI Windows x64 17007971385](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49813170881/artifacts/17007971385) (ZIP 213093661 bytes, hết hạn 30/12/2026); [test results 17007766459](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49813170881/artifacts/17007766459). Chưa test cài trực tiếp; chưa tách package identity.
 - [ ] Chưa tách package name/Windows MSI upgrade UUID/data dir khỏi bản chính thức. Không cài MSI nền cạnh bản gốc khi chưa sao lưu. Tách identity trước khi phát hành thử nghiệm rộng.
 - [ ] Backend Desktop mới chưa cấu hình; workflow nhận `NUVIO_SUPABASE_URL` / `NUVIO_SUPABASE_ANON_KEY` do chủ repo cung cấp nếu có quyền. Không chuyển secret Android tự động. Login chưa kiểm chứng.
 
@@ -120,8 +120,8 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 6. Tiếp tục trao đổi bằng tiếng Việt, xưng My. Báo rõ những gì đã/đang/chưa xác minh và link artifact tương ứng.
 
 ## 5. Nhật ký
-- 16/12/2026: triển khai v4.2.2 stable signing, chờ chủ repo thêm signing secret và kiểm thử cài đè. Bản v4.2.1 vẫn là APK build thành công gần nhất.
+- 16/12/2026: triển khai v4.2.2 stable signing, chủ repo đã báo thêm signing secret, My đã re-run 49814529921; chờ xác minh chữ ký + APK và kiểm thử cài đè. Bản v4.2.1 vẫn là APK build thành công gần nhất.
 - 16/12/2026: Android 4.2.1 push commit d23a968e; Actions 49810256637 success; ARM64 artifact 17006894208; chờ test seek/auto-next/login trên thiết bị.
 - 16/12/2026: Desktop fork + quyền push; commit 424a54d3; Actions 49812325707 failed trước test catalog vì local.properties thiếu.
-- 16/12/2026: Desktop CI fix aaef2a65, run mới 49813170881 queued; chờ kiểm thử và MSI.
+- 16/12/2026: Desktop CI fix aaef2a65, run 49813170881 success; MSI artifact 17007971385; chưa kiểm thử cài đặt.
 - 16/12/2026: Tạo TODO trung tâm để giữ bối cảnh qua compact; cập nhật theo thực tế từ GitHub, không chứa bí mật.
