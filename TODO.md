@@ -13,8 +13,8 @@
 ## 1. Snapshot hiện tại / nơi tiếp tục
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
-| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `a71944d9d3027af657efb650092626c8b5f18f91` (4.2.3 signing fix) | [49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282): in progress; v4.2.1 [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637) success |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771): pending; v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test + package + verify success; MSI artifact 17009649469 |
+| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `a71944d9d3027af657efb650092626c8b5f18f91` (4.2.3 signing fix) | [49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282): in progress (backend, signing preflight, mock tests, Rust success; build/sign đang chạy); v4.2.1 [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637) success |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771): success; MSI artifact [17011465352](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17011465352); v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test + package + verify success; MSI artifact 17009649469 |
 
 ### Tải APK hiện tại — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
@@ -102,7 +102,8 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [x] Runtime IO dispatcher, giới hạn 2 thao tác, timeout hợp tác 10s, truyền cancellation, validate provider/episode, chỉ descriptor HTTPS không userinfo. Không phải sandbox/SSRF filter.
 - [x] Viết unit test mapping tập đảo thứ tự, provider không đăng ký, episode sai, timeout/cancellation, URL không hợp lệ. Chờ CI thực thi.
 - [x] Version 0.3.0 / code 46, MSI identity giữ từ v0.2; workflow chạy tuần tự để không huỷ build v0.2.
-- [ ] CI test + MSI v0.3, kiểm thử lab và upgrade Windows thực tế.
+- [x] CI 49817879771 success: test catalog + JVM runtime, package MSI, verify MSI và upload. [MSI v0.3 Windows x64](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17011465352) ZIP 213249435 bytes; [test results](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17010935727).
+- [ ] Kiểm thử lab và upgrade Windows thực tế, login backend; fixture chỉ là offline descriptor, không phát phim. Chưa chạy plugin .cs3/DEX từ repo.
 - [ ] Chọn provider hợp pháp có source, xác minh giấy phép và port sang adapter JVM (chưa tương thích SDK CloudStream gốc); kiểm thử bên ngoài fixture.
 - [ ] Đánh giá ranh giới Android Context, resource, WebView/JS/extractor, network/coroutines. Không tái dùng Android PathClassLoader/AAR trên JVM desktop một cách trực tiếp.
 - [ ] So phương án source-based adapter JVM và JavaScript port được cấp phép. Quyết định dựa trên PoC, benchmark, độ tương thích và quyền phân phối.
@@ -135,6 +136,11 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - 16/12/2026: Desktop CI fix aaef2a65, run 49813170881 success; MSI artifact 17007971385; chưa kiểm thử cài đặt.
 - 16/12/2026: Tạo TODO trung tâm để giữ bối cảnh qua compact; cập nhật theo thực tế từ GitHub, không chứa bí mật.
 
-- 16/12/2026: Desktop v0.3 commit 376ecc33f2d2204c1ca60dc52570925869e3ad8a, push thành công; xác minh 7 file trên commit. CI 49817879771 pending. v0.2 test, package, verify success, MSI artifact 17009649469.
+- 16/12/2026: Desktop v0.3 commit 376ecc33f2d2204c1ca60dc52570925869e3ad8a, push thành công; xác minh 7 file trên commit. CI 49817879771 success. v0.2 test, package, verify success, MSI artifact 17009649469.
 
 - 16/12/2026: v4.2.2 build Gradle success nhưng APK signature verification failed, không upload artifact; v4.2.3 fix đã push và CI bắt đầu. Chưa xác minh nguyên nhân cụ thể và APK thực tế. Không đổi signing key/secret/backend.
+
+## Bàn giao trước compact (16/12/2026)
+- Desktop v0.3 CI PASS toàn bộ, MSI artifact 17011465352; gửi link cho người dùng, test Windows v0.3 (Settings > Plugins > CloudStream > JVM runtime lab: search Desktop, chọn demo, resolve 3 tập), kiểm tra upgrade giữ catalog, backend login nếu đã cấp quyền. Sau kiểm chứng tiến v0.4: adapter JVM từ provider được phép, tích hợp search/playback, không tuyên bố chạy Android DEX trên JVM.
+- Android v4.2.3 CI 49819231282: preflight backend, 4 mock test, signing pin và Rust đều PASS, build/sign đang chạy; chưa có artifact. Ưu tiên kiểm tra run đó trước, nếu fail đọc log job 153496746372, sửa lỗi cụ thể và push fast-forward trên feature/cs3-stable-signing. Không đổi khóa, pin certificate, application ID, backend hoặc secret. Nếu thành công gửi artifact ARM64 và xác minh upgrade dữ liệu; bản ký cũ khác chứng chỉ có thể cần sao lưu và chuyển một lần.
+- Người dùng thường dùng điện thoại, ưu tiên sửa trực tiếp GitHub và cung cấp link artifact thật. Không tự force push hoặc merge. File này là nguồn bàn giao, kiểm tra trạng thái remote mới nhất trước khi tiếp tục. Không chứa bí mật.
