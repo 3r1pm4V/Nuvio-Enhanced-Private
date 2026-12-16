@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.features.cloudstream.CloudStreamSessionRoutes
+
 internal const val SPECIALS_SEASON_NUMBER = 0
 
 internal val metaVideoSeasonEpisodeComparator: Comparator<MetaVideo> =
@@ -31,7 +33,7 @@ internal fun preferredEpisodeNumberForSeason(
 ): Int? = preferredEpisodeNumber.takeIf { displayedSeasonNumber == preferredSeasonNumber }
 
 internal fun MetaDetails.groupedEpisodesForDisplay(): Map<Int, List<MetaVideo>> {
-    val numberedEpisodes = videos.filter { it.season != null || it.episode != null }
+    val numberedEpisodes = videos.filter { it.season != null || it.episode != null || (type == "series" && CloudStreamSessionRoutes.isRoute(id)) }
     return when {
         numberedEpisodes.isNotEmpty() -> numberedEpisodes
             .sortedWith(metaVideoSeasonEpisodeComparator)

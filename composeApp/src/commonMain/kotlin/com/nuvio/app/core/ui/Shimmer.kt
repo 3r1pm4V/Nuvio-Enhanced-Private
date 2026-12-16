@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -41,10 +42,16 @@ private class SkeletonAnimation {
     var consumers by mutableIntStateOf(0)
 }
 
+internal val LocalReducedMotion = staticCompositionLocalOf { false }
+
 private val LocalSkeletonAnimation = staticCompositionLocalOf<SkeletonAnimation?> { null }
 
 @Composable
 internal fun SkeletonAnimationProvider(content: @Composable () -> Unit) {
+    if (LocalReducedMotion.current) {
+        CompositionLocalProvider(LocalSkeletonAnimation provides null, content = content)
+        return
+    }
     val animation = remember { SkeletonAnimation() }
     val isActive by remember { derivedStateOf { animation.consumers > 0 } }
     if (isActive) {
@@ -81,8 +88,9 @@ private fun SkeletonAnimationConsumer(animation: SkeletonAnimation?) {
 internal fun Modifier.skeleton(
     shape: Shape = RoundedCornerShape(6.dp),
 ): Modifier {
-    val progress = rememberSkeletonProgress()
     val base = MaterialTheme.nuvio.colors.skeleton
+    if (LocalReducedMotion.current) return clip(shape).background(base)
+    val progress = rememberSkeletonProgress()
     val highlight = MaterialTheme.nuvio.colors.shimmer
     var rootWidth by remember { mutableFloatStateOf(0f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
@@ -118,7 +126,7 @@ internal fun Modifier.skeleton(
 
 @Composable
 internal fun Modifier.shimmer(active: Boolean = true): Modifier {
-    if (!active) return this
+    if (!active || LocalReducedMotion.current) return this
     val progress = rememberSkeletonProgress()
 
     return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }

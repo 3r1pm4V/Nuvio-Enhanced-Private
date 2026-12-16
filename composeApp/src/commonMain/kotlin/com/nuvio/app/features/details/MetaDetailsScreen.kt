@@ -3,6 +3,8 @@ package com.nuvio.app.features.details
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import com.nuvio.app.core.ui.LocalReducedMotion
+import com.nuvio.app.features.cloudstream.CloudStreamSessionRoutes
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -225,7 +227,8 @@ fun MetaDetailsScreen(
         shuffleWasInactive = !active
     }
     val uiState by MetaDetailsRepository.uiState.collectAsStateWithLifecycle()
-    val displayedMeta = uiState.meta?.takeIf { it.type == type && it.id == id }
+    val reducedMotion = LocalReducedMotion.current
+    val displayedMeta = uiState.meta?.takeIf { it.id == id && (it.type == type || CloudStreamSessionRoutes.isRoute(id)) }
         ?: MetaDetailsRepository.peek(type, id)
     val metaScreenSettingsUiState by remember {
         MetaScreenSettingsRepository.ensureLoaded()
@@ -688,7 +691,8 @@ fun MetaDetailsScreen(
                     val action = seriesAction ?: return@remember null
                     seriesActionVideo?.id?.takeIf { it.isNotBlank() } ?: action.videoId
                 }
-                val hasEpisodes = meta.videos.any { it.season != null || it.episode != null }
+                val hasEpisodes = meta.videos.any { it.season != null || it.episode != null } ||
+                    (meta.type == "series" && CloudStreamSessionRoutes.isRoute(meta.id) && meta.videos.isNotEmpty())
                 val hasProductionSection = remember(meta) {
                     meta.productionCompanies.isNotEmpty() || meta.networks.isNotEmpty()
                 }
@@ -1165,7 +1169,7 @@ fun MetaDetailsScreen(
                     val contentHorizontalPadding = if (isTablet) 32.dp else 18.dp
                     val contentMaxWidth = detailTabletContentMaxWidth(maxWidth, isTablet)
                     val backdropUrl = meta.background ?: meta.poster
-                    val backgroundMode = metaScreenSettingsUiState.backgroundMode
+                    val backgroundMode = if (reducedMotion) MetaScreenBackgroundMode.Normal else metaScreenSettingsUiState.backgroundMode
                     val cinematicBackground = backgroundMode == MetaScreenBackgroundMode.Cinematic &&
                         !backdropUrl.isNullOrBlank()
                     val cinematicBackdrop = rememberArtworkBackdrop(
@@ -1220,7 +1224,7 @@ fun MetaDetailsScreen(
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .detailsContentReveal(metaScreenSettingsUiState.posterTransitionEnabled)
+                                .detailsContentReveal(!reducedMotion && metaScreenSettingsUiState.posterTransitionEnabled)
                                 .then(if (cinematicGlassEnabled) Modifier.nuvioBackdropSource(cinematicContentBackdrop) else Modifier),
                         ) {
                             CompositionLocalProvider(

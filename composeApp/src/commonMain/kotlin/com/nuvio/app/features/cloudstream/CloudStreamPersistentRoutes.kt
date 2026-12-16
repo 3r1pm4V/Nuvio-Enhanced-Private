@@ -93,13 +93,25 @@ internal object CloudStreamSessionRoutes {
         val group = linkedMapOf(id to parent)
         val duplicateNumbers = videos.filter { it.season != null && it.episode != null }
             .groupingBy { it.season to it.episode }.eachCount()
+        val rawIdCounts = videos.groupingBy { it.id }.eachCount()
+        val prior = snapshot.entries.entries.filter { it.value.parentId == id && it.value.playbackOnly }
+        val priorNumbered = prior.filter { it.value.numbered }.groupBy { it.value.season to it.value.episode }
+        val priorUnnumbered = prior.filterNot { it.value.numbered }.groupBy { it.value.data }
         val mapped = if (type == "movie") videos.map { it.copy(id = id) } else videos.mapNotNull { video ->
             val data = parseCloudStreamRouteId(video.id) ?: return@mapNotNull null
             if (data.providerId != parent.providerId) return@mapNotNull null
             val numbered = video.season != null && video.episode != null &&
                 duplicateNumbers[video.season to video.episode] == 1
             val identity = if (numbered) "$id:episode:${video.season}:${video.episode}" else "$id:data:${data.data}"
-            val episodeId = makeId(snapshot.salt, identity)
+            val stableNumber = priorNumbered[video.season to video.episode]?.singleOrNull()?.key
+            val legacyData = if (numbered && rawIdCounts[video.id] == 1) {
+                priorUnnumbered[data.data]?.filter { (_, entry) ->
+                    (entry.season == null || entry.season == video.season) &&
+                        (entry.episode == null || entry.episode == video.episode)
+                }?.singleOrNull()?.key
+            } else null
+            val episodeId = if (numbered) stableNumber ?: legacyData ?: makeId(snapshot.salt, identity)
+                else makeId(snapshot.salt, identity)
             group[episodeId] = Entry(parent.providerId, data.data, true, id, video.season, video.episode, numbered)
             video.copy(id = episodeId)
         }.distinctBy { it.id }

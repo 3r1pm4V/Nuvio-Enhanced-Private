@@ -175,6 +175,7 @@ import com.nuvio.app.features.settings.MetaScreenSettingsScreen
 import com.nuvio.app.features.settings.PluginsSettingsScreen
 import com.nuvio.app.features.settings.SupportersContributorsSettingsScreen
 import com.nuvio.app.features.settings.ThemeSettingsRepository
+import com.nuvio.app.core.ui.LocalReducedMotion
 import com.nuvio.app.features.whatsnew.WhatsNewSettingsScreen
 import com.nuvio.app.features.streams.BingeGroupCacheRepository
 import com.nuvio.app.features.streams.StreamAutoPlayPolicy
@@ -241,7 +242,8 @@ internal fun MainAppContent(
             MetaScreenSettingsRepository.ensureLoaded()
             MetaScreenSettingsRepository.uiState
         }.collectMappedAsState { it.posterTransitionEnabled }
-        val posterNavigationEnabled = supportsPosterNavigationMotion &&
+        val reducedMotion = LocalReducedMotion.current
+        val posterNavigationEnabled = !reducedMotion && supportsPosterNavigationMotion &&
             posterTransitionEnabled && onNavigate == null
         val routeDisposalDecorator = remember {
             RouteDisposalNavEntryDecorator<NavKey> { key ->
@@ -1840,7 +1842,7 @@ internal fun MainAppContent(
                             onDownload = onDownloadContent,
                             onPlayExternally = onPlayExternally,
                             onPlayFromStart = onPlayFromStart,
-                            sharedTransitionScope = this@SharedTransitionLayout,
+                            sharedTransitionScope = if (reducedMotion) null else this@SharedTransitionLayout,
                             animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                         )
                     }
@@ -1850,7 +1852,7 @@ internal fun MainAppContent(
                         PersonDestination(
                             route = route,
                             navController = navController,
-                            sharedTransitionScope = this@SharedTransitionLayout,
+                            sharedTransitionScope = if (reducedMotion) null else this@SharedTransitionLayout,
                             animatedVisibilityScope = LocalNavAnimatedContentScope.current,
                         )
                     }

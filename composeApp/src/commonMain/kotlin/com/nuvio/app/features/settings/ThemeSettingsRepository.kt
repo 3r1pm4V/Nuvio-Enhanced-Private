@@ -39,6 +39,15 @@ object ThemeSettingsRepository {
     private val _customThemeColors = MutableStateFlow(CustomThemeColors.solid(CustomThemeColors.Default.second))
     val customThemeColors: StateFlow<CustomThemeColors> = _customThemeColors.asStateFlow()
 
+    private val _reducedMotion = MutableStateFlow(false)
+    val reducedMotion: StateFlow<Boolean> = _reducedMotion.asStateFlow()
+
+    fun setReducedMotion(enabled: Boolean) {
+        ensureLoaded()
+        _reducedMotion.value = enabled
+        ThemeSettingsStorage.saveReducedMotion(enabled)
+    }
+
     private val _amoledEnabled = MutableStateFlow(false)
     val amoledEnabled: StateFlow<Boolean> = _amoledEnabled.asStateFlow()
 
@@ -151,6 +160,7 @@ object ThemeSettingsRepository {
         _selectedThemePreference.value = theme
         _customThemePreference.value = CustomThemeColors.decode(ThemeSettingsStorage.loadCustomThemeColors())
         applyEffectiveTheme()
+        _reducedMotion.value = ThemeSettingsStorage.loadReducedMotion()
         _amoledEnabled.value = ThemeSettingsStorage.loadAmoledEnabled() ?: false
         val behavior = NuvioTabBarBehavior.fromKey(ThemeSettingsStorage.loadTabBarBehavior())
             ?: NuvioTabBarBehavior.fromLegacyEnabled(

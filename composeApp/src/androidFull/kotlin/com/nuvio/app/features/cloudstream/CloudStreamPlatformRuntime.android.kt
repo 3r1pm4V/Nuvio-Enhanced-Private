@@ -410,7 +410,10 @@ private class AndroidDexCloudStreamProvider(
             providerId = this@AndroidDexCloudStreamProvider.id,
             data = encodeAndroidDexRoute(api.javaClass.name, url),
             name = name,
-            type = type.toNuvioTvType(),
+            type = type.toNuvioTvType().let { declared ->
+                if (declared.nuvioType == "movie" && this is TvSeriesSearchResponse)
+                    CloudStreamTvType.TvSeries else declared
+            },
             posterUrl = posterUrl,
             year = when (this) {
                 is AnimeSearchResponse -> year
@@ -437,7 +440,7 @@ private class AndroidDexCloudStreamProvider(
             }
             else -> emptyList()
         }
-        return CloudStreamLoadItem(
+        val raw = CloudStreamLoadItem(
             providerId = id,
             data = encodeAndroidDexRoute(api.javaClass.name, playbackData),
             name = name,
@@ -450,6 +453,15 @@ private class AndroidDexCloudStreamProvider(
             tags = tags.orEmpty(),
             episodes = episodes,
         )
+        val normalized = raw.normalizedEpisodeMetadata()
+        log.i {
+            "CS3 metadata api=${api.name} response=${javaClass.simpleName} " +
+                "declared=${raw.type} normalized=${normalized.type} " +
+                "episodes=${episodes.size} missingNumbers=${episodes.count { it.episode == null }} " +
+                "normalizedMissing=${normalized.episodes.count { it.episode == null }} " +
+                "distinctData=${episodes.map { it.data }.distinct().size}"
+        }
+        return normalized
     }
 
     private fun com.lagradost.cloudstream3.Episode.toNuvioEpisode(

@@ -38,11 +38,14 @@ internal suspend fun loadCloudStreamSessionMeta(type: String, id: String): Resul
         require(!route.playbackOnly) { "Open the main title from Search" }
         val loaded = CloudStreamRepository.load(route.providerId, route.data).getOrThrow()
         require(loaded.providerId == route.providerId) { "Provider mismatch" }
-        require(loaded.type.nuvioType == type) { "Provider returned a different content type" }
-        if (type == "series") require(loaded.episodes.isNotEmpty()) { "No episodes available" }
+        val actualType = loaded.type.nuvioType
+        require(actualType == type || (type == "movie" && actualType == "series" && loaded.episodes.isNotEmpty())) {
+            "Provider returned a different content type"
+        }
+        if (actualType == "series") require(loaded.episodes.isNotEmpty()) { "No episodes available" }
         currentCoroutineContext().ensureActive()
         val raw = loaded.toMetaDetails()
-        val videos = CloudStreamSessionRoutes.registerDetails(token, id, route, raw.videos, type)
+        val videos = CloudStreamSessionRoutes.registerDetails(token, id, route, raw.videos, actualType)
         require(CloudStreamSessionRoutes.sessionToken() == token && CloudStreamSessionRoutes.isAvailable(id)) { "Profile or provider changed" }
         raw.copy(id = id, videos = videos)
     }

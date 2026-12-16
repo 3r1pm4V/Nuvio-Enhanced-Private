@@ -76,7 +76,7 @@ internal fun DetailsDestination(
     onDownload: ContentPlayAction,
     onPlayExternally: ContentPlayAction,
     onPlayFromStart: ContentPlayAction,
-    sharedTransitionScope: SharedTransitionScope,
+    sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
     val onBack = rememberGuardedPopBackStack(navController, route)
@@ -165,7 +165,7 @@ internal fun DetailsDestination(
 internal fun PersonDestination(
     route: PersonDetailRoute,
     navController: NuvioNavigator,
-    sharedTransitionScope: SharedTransitionScope,
+    sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
     val onBack = rememberGuardedPopBackStack(navController, route)

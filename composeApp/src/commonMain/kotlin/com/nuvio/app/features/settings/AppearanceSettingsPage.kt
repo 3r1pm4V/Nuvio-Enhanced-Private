@@ -38,6 +38,8 @@ import nuvio.composeapp.generated.resources.settings_appearance_liquid_glass_eff
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.cd_selected
+import nuvio.composeapp.generated.resources.settings_appearance_reduced_motion
+import nuvio.composeapp.generated.resources.settings_appearance_reduced_motion_description
 import nuvio.composeapp.generated.resources.settings_appearance_amoled_black
 import nuvio.composeapp.generated.resources.settings_appearance_amoled_description
 import nuvio.composeapp.generated.resources.settings_appearance_app_icon
@@ -82,6 +84,7 @@ internal fun LazyListScope.appearanceSettingsContent(
         var showLanguageRestartDialog by remember { mutableStateOf(false) }
         val layoutDirection = LocalLayoutDirection.current
         var showAppIconPicker by remember { mutableStateOf(false) }
+        val reducedMotion by ThemeSettingsRepository.reducedMotion.collectAsStateWithLifecycle()
         val liquidGlassEffectsEnabled by ThemeSettingsRepository.liquidGlassEffectsEnabled.collectAsStateWithLifecycle()
         SettingsSection(
             title = stringResource(Res.string.settings_appearance_section_display),
@@ -94,6 +97,14 @@ internal fun LazyListScope.appearanceSettingsContent(
                     checked = amoledEnabled,
                     isTablet = isTablet,
                     onCheckedChange = onAmoledToggle,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.settings_appearance_reduced_motion),
+                    description = stringResource(Res.string.settings_appearance_reduced_motion_description),
+                    checked = reducedMotion,
+                    isTablet = isTablet,
+                    onCheckedChange = ThemeSettingsRepository::setReducedMotion,
                 )
                 if (isLiquidGlassAvailable()) {
                     SettingsGroupDivider(isTablet = isTablet)

@@ -59,6 +59,16 @@ actual object ThemeSettingsStorage {
         NSUserDefaults.standardUserDefaults.setObject(colors, forKey = ProfileScopedKey.of(customThemeColorsKey))
     }
 
+    actual fun loadReducedMotion(): Boolean {
+        val defaults = NSUserDefaults.standardUserDefaults
+        val key = "enhanced_local_reduced_motion"
+        return if (defaults.objectForKey(key) != null) defaults.boolForKey(key) else false
+    }
+
+    actual fun saveReducedMotion(enabled: Boolean) {
+        NSUserDefaults.standardUserDefaults.setBool(enabled, forKey = "enhanced_local_reduced_motion")
+    }
+
     actual fun loadAmoledEnabled(): Boolean? {
         val defaults = NSUserDefaults.standardUserDefaults
         val key = ProfileScopedKey.of(amoledEnabledKey)

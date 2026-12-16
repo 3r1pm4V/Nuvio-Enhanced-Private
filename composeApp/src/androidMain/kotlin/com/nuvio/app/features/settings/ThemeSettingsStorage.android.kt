@@ -72,6 +72,13 @@ actual object ThemeSettingsStorage {
             ?.apply()
     }
 
+    actual fun loadReducedMotion(): Boolean =
+        preferences?.getBoolean("enhanced_local_reduced_motion", true) ?: true
+
+    actual fun saveReducedMotion(enabled: Boolean) {
+        preferences?.edit()?.putBoolean("enhanced_local_reduced_motion", enabled)?.apply()
+    }
+
     actual fun loadAmoledEnabled(): Boolean? =
         preferences?.let { prefs ->
             val key = ProfileScopedKey.of(amoledEnabledKey)

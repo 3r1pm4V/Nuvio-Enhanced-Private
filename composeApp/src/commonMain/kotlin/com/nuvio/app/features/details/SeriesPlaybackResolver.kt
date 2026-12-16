@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.features.cloudstream.CloudStreamSessionRoutes
+
 import com.nuvio.app.features.watched.WatchedItem
 import com.nuvio.app.features.watched.normalizeWatchedMarkedAtEpochMs
 import com.nuvio.app.features.watched.watchedItemKey
@@ -22,7 +24,7 @@ import com.nuvio.app.features.watching.domain.upNextLabel
 
 internal fun MetaDetails.sortedPlayableEpisodes(): List<MetaVideo> =
     videos
-        .filter { it.season != null || it.episode != null }
+        .filter { it.season != null || it.episode != null || (type == "series" && CloudStreamSessionRoutes.isRoute(id)) }
         .sortedWith(metaVideoSeasonEpisodeComparator)
 
 internal fun List<MetaVideo>.filterUnavailableFutureSeasons(

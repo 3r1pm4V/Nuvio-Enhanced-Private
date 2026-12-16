@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_appearance_reduced_motion">Giảm hiệu ứng chuyển động</string>
+    <string name="settings_appearance_reduced_motion_description">Tắt hiệu ứng phóng poster, ánh sáng chạy khi tải và nền điện ảnh để duyệt phim mượt hơn.</string>
+</resources>

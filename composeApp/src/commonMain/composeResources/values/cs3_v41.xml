@@ -1,0 +1,4 @@
+<resources>
+    <string name="settings_appearance_reduced_motion">Reduce motion</string>
+    <string name="settings_appearance_reduced_motion_description">Disable poster zoom, animated loading effects and cinematic backgrounds for smoother browsing.</string>
+</resources>

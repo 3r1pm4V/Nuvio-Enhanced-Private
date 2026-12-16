@@ -18,6 +18,8 @@ import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.core.ui.configurePlatformImageLoader
 import com.nuvio.app.core.ui.platformProvidesImageLoader
 import com.nuvio.app.features.settings.ThemeSettingsRepository
+import com.nuvio.app.core.ui.LocalReducedMotion
+import androidx.compose.runtime.CompositionLocalProvider
 import com.nuvio.app.navigation.AppRoute
 import com.nuvio.app.navigation.TabsRoute
 
@@ -107,13 +109,16 @@ internal fun AppEnvironment(
 
     val customThemeColors by ThemeSettingsRepository.customThemeColors.collectAsStateWithLifecycle()
 
-    NuvioTheme(appTheme = selectedTheme, amoled = amoledEnabled, customThemeColors = customThemeColors) {
-        if (drawAppBackground) {
-            AppBackgroundHost {
+    val reducedMotion by ThemeSettingsRepository.reducedMotion.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalReducedMotion provides reducedMotion) {
+        NuvioTheme(appTheme = selectedTheme, amoled = amoledEnabled, customThemeColors = customThemeColors) {
+            if (drawAppBackground) {
+                AppBackgroundHost {
+                    content()
+                }
+            } else {
                 content()
             }
-        } else {
-            content()
         }
     }
 }
