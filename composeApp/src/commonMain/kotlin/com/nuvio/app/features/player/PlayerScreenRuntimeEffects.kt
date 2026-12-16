@@ -590,7 +590,13 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         snapshotSignals.isLoading,
         snapshotSignals.isEnded,
         snapshotSignals.durationMs,
+        errorMessage,
     ) {
+        if (errorMessage != null) {
+            pendingSeekScrobbleRestart = false
+            previousIsPlaying = false
+            return@LaunchedEffect
+        }
         ServerPlayback.onPlaybackSnapshot(
             url = activeSourceUrl,
             positionMs = playbackSnapshot.positionMs,
@@ -940,13 +946,14 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         playbackSnapshot.positionMs,
         playbackSnapshot.durationMs,
         playbackSnapshot.isEnded,
+        errorMessage,
         playerMeta?.moreLikeThis,
         playerMoreLikeThis,
         watchedUiState.watchedKeys,
         movieRecommendationDismissedStage,
         playerSettingsUiState.movieRecommendationsEnabled,
     ) {
-        if (!isMoviePlayback || !playerSettingsUiState.movieRecommendationsEnabled || movieRecommendationCandidates.isEmpty()) {
+        if (errorMessage != null || !isMoviePlayback || !playerSettingsUiState.movieRecommendationsEnabled || movieRecommendationCandidates.isEmpty()) {
             showMovieRecommendationCard = false
             movieRecommendationStage = 0
             return@LaunchedEffect

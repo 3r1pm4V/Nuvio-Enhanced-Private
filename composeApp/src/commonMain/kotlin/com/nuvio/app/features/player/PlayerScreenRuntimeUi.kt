@@ -355,6 +355,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         }
                     },
                     onSnapshot = { snapshot ->
+                        if (errorMessage != null && snapshot.isEnded) return@PlatformPlayerSurface
                         if (!active.value || !updatePlaybackSnapshot(snapshot, playbackKey)) return@PlatformPlayerSurface
                         checkAutoSubtitleRewindWatermark(snapshot.positionMs)
                         refreshAudioTracksIfChanged()
@@ -366,6 +367,15 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                     },
                     onError = { message ->
                         if (!active.value || playbackKey != activePlaybackKey) return@PlatformPlayerSurface
+                        if (message != null) {
+                            // Cancel pending auto-next before trying any recovery or fallback.
+                            cancelNextEpisodeAutoPlay()
+                            showNextEpisodeCard = false
+                            showMovieRecommendationCard = false
+                            seekProgressSyncJob?.cancel()
+                            pendingSeekScrobbleRestart = false
+                            playbackSnapshot = playbackSnapshot.copy(isEnded = false, isPlaying = false)
+                        }
                         if (message != null && tryRefreshExpiredLinkAfterError(message)) {
                             return@PlatformPlayerSurface
                         }

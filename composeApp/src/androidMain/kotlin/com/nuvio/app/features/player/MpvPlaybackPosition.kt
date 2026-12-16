@@ -23,3 +23,14 @@ internal fun mpvPlaybackPositionSec(
     val glitchMinSec = MPV_VIDEO_PTS_GLITCH_MIN_SEC + abs(audioDelaySec)
     return if (audioPtsSec - timePosSec > glitchMinSec) audioPtsSec else timePosSec
 }
+
+
+/** EOF from keep-open is not proof of completion after a failed seek. */
+internal fun isMpvNaturalPlaybackEnd(
+    eofReached: Boolean,
+    failed: Boolean,
+    seeking: Boolean,
+    durationMs: Long,
+    lastConfirmedPositionMs: Long,
+): Boolean = eofReached && !failed && !seeking &&
+    (durationMs <= 0L || lastConfirmedPositionMs >= (durationMs - 5_000L).coerceAtLeast(0L))

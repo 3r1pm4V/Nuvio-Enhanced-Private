@@ -2017,6 +2017,16 @@ private fun LibmpvPlayerSurface(
                         "mpv_property=eof-reached value=true attempt=${playbackDiagnostics.attempt} " +
                             "elapsedMs=${diagnosticElapsedSince(playbackDiagnostics.prepareStartedAtMs)}",
                     )
+                    coroutineScope.launch(Dispatchers.Main.immediate) {
+                        delay(1_500L)
+                        if (view.claimUnexpectedEof()) {
+                            latestOnError.value(getString(Res.string.player_unable_to_play_stream))
+                            val snapshot = view.snapshot()
+                            latestOnSnapshot.value(snapshot)
+                            nowPlayingController?.syncPlayback(snapshot)
+                            view.keepScreenOn = false
+                        }
+                    }
                 }
                 if (property == "pause") {
                     mpvPaused.set(value)
@@ -2072,6 +2082,9 @@ private fun LibmpvPlayerSurface(
                             view.onFileLoaded()
                             view.attachStartupSubtitles()
                         }
+                        if (eventId == MPV.mpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
+                            view.onPlaybackRestarted()
+                        }
                         coroutineScope.launch(Dispatchers.Main.immediate) {
                             InAppLogger.info(
                                 "MPV/Android",
@@ -2095,6 +2108,9 @@ private fun LibmpvPlayerSurface(
                         val endReason = data.nodeString("reason")
                         val fileError = data.nodeString("file_error")
                         val endFileJson = data.toJson()
+                        // Set this before any queued property/snapshot callback can observe EOF.
+                        val failed = endReason.equals("error", ignoreCase = true)
+                        if (failed) view.onFileFailed()
                         coroutineScope.launch(Dispatchers.Main.immediate) {
                             val snapshot = view.snapshot()
                             Log.w(
@@ -2106,10 +2122,7 @@ private fun LibmpvPlayerSurface(
                                     "data=${diagnosticPlayerMessage(endFileJson)}",
                             )
                             InAppLogger.info("MPV/Android", "event=end-file")
-                            latestOnSnapshot.value(snapshot)
-                            nowPlayingController?.syncPlayback(snapshot)
-                            view.keepScreenOn = snapshot.isPlaying || snapshot.isLoading
-                            if (endReason.equals("error", ignoreCase = true)) {
+                            if (failed) {
                                 Log.e(
                                     PLAYER_DIAGNOSTIC_TAG,
                                     "mpv_error attempt=${playbackDiagnostics.attempt} " +
@@ -2137,6 +2150,9 @@ private fun LibmpvPlayerSurface(
                                     ),
                                 )
                             }
+                            latestOnSnapshot.value(snapshot)
+                            nowPlayingController?.syncPlayback(snapshot)
+                            view.keepScreenOn = snapshot.isPlaying || snapshot.isLoading
                         }
                     }
                 }
@@ -2351,6 +2367,12 @@ private class NuvioLibmpvView(
     @Volatile
     private var fileLoaded = false
     @Volatile
+    private var fileFailed = false
+    @Volatile
+    private var seekPending = false
+    private var seekStartedAtMs = 0L
+    private var lastConfirmedPositionMs = 0L
+    @Volatile
     private var latestAudioTracks: List<LibmpvTrack> = emptyList()
     @Volatile
     private var latestSubtitleTracks: List<LibmpvTrack> = emptyList()
@@ -2480,6 +2502,9 @@ private class NuvioLibmpvView(
         setPausedNow(!playWhenReady)
         mpv.setPropertyString("aid", "auto")
         fileLoaded = false
+        fileFailed = false
+        seekPending = false
+        lastConfirmedPositionMs = 0L
         mpv.command("loadfile", sourceUrl.toMpvSource(), "replace")
         currentSourceAudioUrl?.takeIf { it.isNotBlank() }?.let { sourceAudioUrl ->
             mpv.command("audio-add", sourceAudioUrl.toMpvSource(), "auto")
@@ -2489,6 +2514,17 @@ private class NuvioLibmpvView(
 
     fun onFileStarted() {
         fileLoaded = false
+        fileFailed = false
+        seekPending = false
+    }
+
+    fun onFileFailed() {
+        fileFailed = true
+        seekPending = false
+    }
+
+    fun onPlaybackRestarted() {
+        seekPending = false
     }
 
     fun onFileLoaded() {
@@ -2517,6 +2553,8 @@ private class NuvioLibmpvView(
 
     fun seekToMs(positionMs: Long) {
         executeMpv {
+            seekStartedAtMs = android.os.SystemClock.elapsedRealtime()
+            seekPending = true
             mpv.command("seek", (positionMs.coerceAtLeast(0L) / 1000.0).toString(), "absolute")
         }
     }
@@ -2552,6 +2590,23 @@ private class NuvioLibmpvView(
         }
     }
 
+    suspend fun claimUnexpectedEof(): Boolean = withContext(mpvDispatcher) {
+        if (released.get() || !fileLoaded || fileFailed || mpv.getPropertyBoolean("seeking") == true ||
+            mpv.getPropertyBoolean("eof-reached") != true
+        ) {
+            false
+        } else if (isMpvNaturalPlaybackEnd(
+                true, false, seekPending,
+                mpv.getPropertyDouble("duration").toMillis(), lastConfirmedPositionMs,
+            )
+        ) {
+            false
+        } else {
+            onFileFailed()
+            true
+        }
+    }
+
     suspend fun mediaInfo(): PlayerMediaInfo {
         if (released.get()) return PlayerMediaInfo()
         return withContext(mpvDispatcher) {
@@ -2573,14 +2628,14 @@ private class NuvioLibmpvView(
         val paused = mpv.getPropertyBoolean("pause") ?: true
         val pausedForCache = mpv.getPropertyBoolean("paused-for-cache") ?: false
         val idle = mpv.getPropertyBoolean("core-idle") ?: false
-        val ended = mpv.getPropertyBoolean("eof-reached") ?: false
+        val rawEof = mpv.getPropertyBoolean("eof-reached") ?: false
         val seeking = mpv.getPropertyBoolean("seeking") ?: false
         val cacheBufferingState = mpv.getPropertyInt("cache-buffering-state")
         cacheSpeedBytesPerSecond = mpv.getPropertyInt("cache-speed")
             ?.takeIf { it >= 0 }
             ?.toLong()
         val durationMs = mpv.getPropertyDouble("duration").toMillis()
-        val positionMs = mpv.getPropertyDouble("time-pos")
+        val reportedPositionMs = mpv.getPropertyDouble("time-pos")
             ?.let { timePos ->
                 mpvPlaybackPositionSec(
                     timePosSec = timePos,
@@ -2592,8 +2647,30 @@ private class NuvioLibmpvView(
             .toMillis()
         val cachePositionMs = mpv.getPropertyDouble("demuxer-cache-time").toMillis()
         val isCacheBuffering = cacheBufferingState != null && cacheBufferingState in 0 until 100
-        val isLoading = pausedForCache ||
-            (!paused && !ended && (seeking || isCacheBuffering || (idle && durationMs <= 0L)))
+        // A rejected/no-op seek may not emit PLAYBACK_RESTART; release the guard
+        // only when normal playback is actually running again.
+        if (seekPending && !seeking && !rawEof && !idle && !pausedForCache && !isCacheBuffering &&
+            android.os.SystemClock.elapsedRealtime() - seekStartedAtMs >= 2_000L
+        ) {
+            seekPending = false
+        }
+        // keep-open exposes EOF even when a seek encounters an early end of input.
+        // Never treat an interrupted seek or file error as a completed episode.
+        val ended = isMpvNaturalPlaybackEnd(
+            rawEof, fileFailed, seeking || seekPending, durationMs, lastConfirmedPositionMs,
+        )
+        if (!fileFailed && !rawEof && !seeking && !seekPending && fileLoaded && !idle && !pausedForCache && !isCacheBuffering) {
+            lastConfirmedPositionMs = reportedPositionMs
+        }
+        val positionMs = if (fileFailed || (rawEof && !ended) || seeking || seekPending) {
+            lastConfirmedPositionMs
+        } else if (ended) {
+            maxOf(reportedPositionMs, lastConfirmedPositionMs)
+        } else {
+            reportedPositionMs
+        }
+        val isLoading = !fileFailed && ((!ended && rawEof) || (!rawEof && (pausedForCache || seekPending ||
+            (!paused && (seeking || isCacheBuffering || (idle && durationMs <= 0L))))))
         val videoWidth = mpv.getPropertyInt("video-out-params/dw")
             ?: mpv.getPropertyInt("video-params/dw")
             ?: 0
@@ -2603,7 +2680,7 @@ private class NuvioLibmpvView(
         return PlayerPlaybackSnapshot(
             isLoading = isLoading,
             isOpening = !fileLoaded,
-            isPlaying = !paused && !isLoading && !idle && !ended,
+            isPlaying = !fileFailed && !rawEof && !paused && !isLoading && !idle && !ended,
             isEnded = ended,
             durationMs = durationMs,
             positionMs = positionMs,
@@ -2826,6 +2903,8 @@ private class NuvioLibmpvView(
 
     fun seekByMs(offsetMs: Long) {
         executeMpv {
+            seekStartedAtMs = android.os.SystemClock.elapsedRealtime()
+            seekPending = true
             mpv.command("seek", (offsetMs / 1000.0).toString(), "relative")
         }
     }
@@ -3508,7 +3587,7 @@ private fun ExoPlayer.snapshot(
         // Tracks are known once the source is opened and its container read.
         isOpening = isLoading && currentTracks.isEmpty,
         isPlaying = isPlaying,
-        isEnded = playbackState == Player.STATE_ENDED,
+        isEnded = playbackState == Player.STATE_ENDED && playerError == null,
         durationMs = duration.coerceAtLeast(0L),
         positionMs = currentPosition.coerceAtLeast(0L),
         bufferedPositionMs = bufferedPosition.coerceAtLeast(0L),

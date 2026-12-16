@@ -2,6 +2,8 @@ package com.nuvio.app.features.player
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -9,6 +11,21 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class MpvPlaybackPositionTest {
+
+    @Test
+    fun prematureEofAfterSeekIsNotCompletion() {
+        assertFalse(isMpvNaturalPlaybackEnd(true, false, true, 120_000, 60_000))
+        assertFalse(isMpvNaturalPlaybackEnd(true, false, false, 120_000, 60_000))
+        assertFalse(isMpvNaturalPlaybackEnd(true, true, false, 120_000, 119_000))
+    }
+
+    @Test
+    fun naturalEofStillCompletesPlayback() {
+        assertTrue(isMpvNaturalPlaybackEnd(true, false, false, 120_000, 119_000))
+        assertTrue(isMpvNaturalPlaybackEnd(true, false, false, 0, 119_000))
+        assertFalse(isMpvNaturalPlaybackEnd(false, false, false, 120_000, 119_000))
+    }
+
 
     @Test
     fun zeroVideoTimestampWhileAudioPlaysUsesTheAudioClock() {
