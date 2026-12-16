@@ -94,6 +94,7 @@ jobs:
       - name: Require persistent signing bundle
         env:
           NUVIO_ENHANCED_SIGNING_BUNDLE: ${{ secrets.NUVIO_ENHANCED_SIGNING_BUNDLE }}
+          NUVIO_ENHANCED_SIGNING_CERT_SHA256: '0e922cd3b08b5943532c0b99a4e477815bca04b8aeba2c90e29908beccf35dec'
         run: python3 scripts/ci/stable_android_signing.py --check
       - name: Prepare Rust Android toolchain
         run: |
@@ -102,7 +103,7 @@ jobs:
       - name: Build and verify persistently signed APKs
         env:
           NUVIO_ENHANCED_SIGNING_BUNDLE: ${{ secrets.NUVIO_ENHANCED_SIGNING_BUNDLE }}
-          NUVIO_ENHANCED_SIGNING_CERT_SHA256: ${{ vars.NUVIO_ENHANCED_SIGNING_CERT_SHA256 }}
+          NUVIO_ENHANCED_SIGNING_CERT_SHA256: '0e922cd3b08b5943532c0b99a4e477815bca04b8aeba2c90e29908beccf35dec'
         run: |
           chmod +x gradlew
           python3 scripts/ci/stable_android_signing.py --version-name 1.0.0-CS3.4.2.2
