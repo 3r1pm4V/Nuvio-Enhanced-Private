@@ -1,0 +1,112 @@
+# Nuvio Enhanced — TODO & nhật ký bàn giao
+**Cập nhật:** 16/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
+
+## Đọc trước khi tiếp tục (kể cả sau compact)
+- Đọc file này từ GitHub: https://github.com/3r1pm4V/Nuvio-Enhanced-Private/blob/project-tracking/TODO.md
+- Kiểm tra trạng thái thực tế của branch, commit, Actions và artifact; thông tin trạng thái có thể thay đổi kể từ lần cập nhật.
+- Cập nhật file này sau mỗi lần push, build thành công/thất bại, phản hồi kiểm thử hoặc thay đổi ưu tiên. Ghi ngày, SHA, run ID và đường dẫn tải.
+- Phân biệt **đã có mã nguồn**, **CI đã build/test**, **đã xác nhận trên thiết bị**. Không đánh dấu hoàn tất runtime dựa trên build thành công.
+- Không force push, không sửa/xóa phiên bản ổn định, không tự merge vào main/Dev. Lấy HEAD thực tế trước khi chỉnh sửa, chống ghi đè thay đổi mới.
+- Không commit local.properties, token, mật khẩu, khóa ký APK, Supabase service-role/management key. Chỉ dùng backend/client key được chủ sở hữu cấp quyền. Giữ GPL-3.0 và notices, chỉ tích hợp provider có quyền sử dụng/phân phối.
+- File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
+
+## 1. Snapshot hiện tại / nơi tiếp tục
+| Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
+| --- | --- | --- | --- | --- |
+| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-v4.2` | `d23a968e8354cfdb9d8d3bf527775047de2ea241` (4.2.1) | [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637): success |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `424a54d33870095c4e57339663aed0b9a39a94c4` (0.1) | [49812325707](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49812325707): đang chạy; bước test CS3 đang chạy, MSI chưa tạo |
+
+### Tải APK hiện tại — CS3 v4.2.1
+- ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
+- ARMv7: [17004619752](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17004619752).
+- x86: [17004844543](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17004844543).
+- x86_64: [17006108686](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006108686).
+- Giải nén ZIP để lấy APK. Debug APK có thể không cùng chữ ký với bản upstream; không yêu cầu gỡ ứng dụng nếu chưa sao lưu dữ liệu. Nếu link hết hạn, build lại đúng commit/branch hoặc tái chạy workflow; không bịa artifact ID.
+
+## 2. Mobile Android: lịch sử & trạng thái
+Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
+- https://github.com/yesnt10/NuvioMobile-Enhanced
+- https://github.com/luqmanfadlli/NuvioMobile-Enhanced
+- Người dùng Android, repo CS3 ví dụ URL `https://lnk.ink/zeromv` trỏ repo.json; không nhầm repo.json CS3 với manifest Nuvio JS/Stremio. Repo/plugin bên thứ ba chưa được xác minh toàn bộ giấy phép.
+
+### Đã có mã nguồn (không đồng nghĩa đã xác nhận chạy)
+- [x] Android full build tích hợp CloudStream runtime DEX, đọc repository CS3, metadata plugin và quản lý cài đặt.
+- [x] Hiển thị tên/logo, cập nhật plugin (check tự động; tải tự động tùy chọn).
+- [x] Tìm kiếm trực tiếp CS3, ánh xạ metadata/links sang luồng Nuvio.
+- [x] Lưu route CS3 và tiến độ giữa các phiên; cần kiểm thử sau khi đóng app và đổi tài khoản/profile.
+- [x] Sửa nhận dạng phim bộ/lẻ và chuẩn hóa số tập; giữ data opaque của từng tập, không lấy vị trí hiển thị thay playback ID. Phim Đỉnh Cao từng chỉ ra tập 1 trong Nuvio nhưng CloudStream gốc có 20 tập; sau sửa đã có list tập, từng báo nội dung không theo đúng số tập.
+- [x] V4.1.1 (`6810153564036c809e756aab1b2b12b343caf49b`) là mốc trước tối ưu v4.2.
+- [x] V4.2 (`6a1dbce36b86aa1f9ba05d3a22028ae81831990c`): Reduced Motion, tối ưu poster/prefetch/animation, tách ABI debug; CI run 49804408322 success. APK universal cũ ~165 MB, artifact ARM64 sau tách ABI ~81 MiB; không so ZIP với APK hoặc debug với release một cách tuyệt đối.
+- [x] Backend: trước từng Sign in failed do SupabaseConfig URL/ANON_KEY trống; workflow nhận secret `NUVIO_LOCAL_PROPERTIES_BASE64` được người dùng cấp và đã build thành công. Không lưu giá trị secret trong TODO. Chưa xác nhận lại login trực tiếp trên v4.2.1.
+- [x] V4.2.1: libmpv phân biệt raw EOF sau seek/lỗi với hết tập thật, giữ vị trí xác nhận, hủy auto-next và cập nhật tiến độ đang chờ khi lỗi; ExoPlayer không coi STATE_ENDED là hết tập khi có playerError; thêm test helper EOF. CI assemble APK success; không suy ra test unit đã chạy vì workflow chỉ assemble.
+- [x] Đã push v4.2.1, kiểm tra đủ 4 artifact ABI. Không có xác nhận chạy trên thiết bị mới nhất.
+
+### P0 — kiểm thử bản Android 4.2.1 (ngay sau khi người dùng tải)
+- [ ] Kiểm tra email/password sign-in, logout/đăng nhập lại; không thu thập mật khẩu.
+- [ ] Phim Đỉnh Cao và PhimKK: nhiều phim bộ, ví dụ Người Hùng Đảo Bình Châu (20 tập ở CloudStream). So tên, số tập, nội dung thực tế tập 1, 2, giữa, cuối. Nếu lệch, đối chiếu opaque data theo từng item và response stable order, không đoán theo tên hoặc giả định đảo ngược.
+- [ ] Playback: thử tua 10s tới/lùi và kéo timeline đến 25/50/75%, cả MPV và ExoPlayer; ghi rõ plugin, source, engine, input seek, timestamp trước/sau, lỗi, duration. Thử lúc pause và lúc đang phát, gần cuối tập.
+- [ ] Nếu tua lỗi: không hiện auto-next/đánh dấu xem xong, bảo toàn tiến độ xác nhận; thử mở lại đúng vị trí. Kiểm tra EOF thật vẫn tự chuyển tập nếu bật setting.
+- [ ] Nếu playback failed vẫn xảy ra: xem log lỗi MPV END_FILE reason/HTTP status/decoder, đặc biệt hỗ trợ seek của nguồn (HLS, HTTP range, file URL hết hạn). Đây là giả thuyết, chưa xác minh. Chỉ sửa đúng nguyên nhân, không bỏ qua lỗi nguồn.
+- [ ] Kiểm thử tiến độ sau đóng/mở ứng dụng, tắt mạng, chuyển nguồn, đổi profile; không mất lịch sử.
+- [ ] Kiểm thử cập nhật plugin (bật/tắt tự động, version/hash thay đổi, lỗi mạng, rollback an toàn), logo và tên.
+- [ ] Profile performance: startup, frame-time/jank, memory, cache ảnh, tìm kiếm song song/cancel, danh sách dài/scroll; đo trước/sau trên cùng device. Reduced Motion đã có nhưng chưa đo được mức cải thiện.
+- [ ] Kiểm thử ký APK/upgrade, cân nhắc release shrink/R8, ABI split và phát hành ổn định sau khi xác nhận chức năng.
+
+### Các file chính để điều tra
+- `composeApp/src/androidFull/kotlin/com/nuvio/app/features/cloudstream/CloudStreamPlatformRuntime.android.kt` — Android PathClassLoader, provider/load/loadLinks.
+- `.../androidFull/.../cloudstream/CloudStreamRepository.kt` — repo, update, install.
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/cloudstream/` — parser, compatibility, direct search, episode normalizer, persistent routes, adapter.
+- `composeApp/src/androidMain/kotlin/com/nuvio/app/features/player/PlayerEngine.android.kt`, `MpvPlaybackPosition.kt`, `androidHostTest/.../MpvPlaybackPositionTest.kt`.
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeEffects.kt`, `PlayerScreenRuntimeUi.kt`, `PlayerScreenRuntimePlaybackActions.kt` — auto-next/progress/error guard.
+- `.github/workflows/cs3-full-debug.yml` — Android build, artifacts, secret injection. Lấy bản remote trước khi sửa vì file trong workspace cũ có thể khác.
+
+## 3. Desktop Windows x64: trạng thái & kế hoạch
+Upstream https://github.com/NuvioMedia/NuvioDesktop/tree/Dev (GPL-3.0), base `9419c682c8287af87ab245f067fd972ee87067ad`.
+Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmpv native bridge. Không phải Electron; Android .cs3 chứa classes.dex nên không thể chạy trực tiếp trên JVM desktop, không cam kết tương thích mọi plugin.
+
+### 0.1 Foundation
+- [x] Chủ repo đã fork, quyền push được xác nhận.
+- [x] Tạo branch riêng, push 13 tệp, so SHA từng blob.
+- [x] Core đọc repo.json/plugins.json, metadata/hash, kiểm tra cấu trúc CS3, chuẩn hóa tập phim.
+- [x] HTTPS catalog hỗ trợ redirect link rút gọn, giải relative URL theo final URL, giới hạn payload 4 MiB/list và 32 plugin lists; chỉ metadata, không tải/execute DEX.
+- [x] CI `.github/workflows/enhanced-desktop-windows.yml`: Windows 2022, Git LFS libmpv, JDK 25, WebView2 SDK, desktopTest filter, packageReleaseMsi.
+- [x] Run 49812325707 đã hoàn tất checkout, LFS, Java, Gradle, WebView2 SDK.
+- [ ] Theo dõi test CS3 và package MSI; sửa lỗi build cụ thể nếu có. Sau success lấy artifact thật, không nói có MSI khi chưa có.
+- [ ] Chưa tách package name/Windows MSI upgrade UUID/data dir khỏi bản chính thức. Không cài MSI nền cạnh bản gốc khi chưa sao lưu. Tách identity trước khi phát hành thử nghiệm rộng.
+- [ ] Backend Desktop mới chưa cấu hình; workflow nhận `NUVIO_SUPABASE_URL` / `NUVIO_SUPABASE_ANON_KEY` do chủ repo cung cấp nếu có quyền. Không chuyển secret Android tự động. Login chưa kiểm chứng.
+
+### 0.2 — quản lý catalog CS3 (ưu tiên sau CI nền)
+- [ ] Tích hợp Settings Desktop: nhập URL, hiển thị trạng thái tải, HTTP error, tên/logo/author/version/status/tương thích, lưu local theo profile, xóa repo, refresh, kiểm tra cập nhật.
+- [ ] Đảm bảo không ảnh hưởng hệ thống JS plugin QuickJS hiện có; CS3 catalog riêng.
+- [ ] Đánh dấu Android DEX không tương thích, vô hiệu nút thực thi khi chưa có runtime phù hợp; không tạo trải nghiệm “cài thành công” giả.
+- [ ] Test repository redirect/relative paths, fetch cancel, offline/cache, malformed metadata và giới hạn kích thước. Cần xử lý lỗi nguồn từng rõ ràng.
+
+### 0.3 — nghiên cứu runtime
+- [ ] Nghiên cứu API host CloudStream, chọn provider hợp pháp có source và giấy phép phù hợp, chạy test JVM/source-based độc lập.
+- [ ] Đánh giá ranh giới Android Context, resource, WebView/JS/extractor, network/coroutines. Không tái dùng Android PathClassLoader/AAR trên JVM desktop một cách trực tiếp.
+- [ ] So phương án source-based adapter JVM và JavaScript port được cấp phép. Quyết định dựa trên PoC, benchmark, độ tương thích và quyền phân phối.
+- [ ] Sandbox/permission model, kiểm tra hash/version, explicit trust, tránh chạy tùy tiện mã từ repository; không tự động execute code chưa tin cậy.
+- [ ] Chỉ công bố provider được kiểm thử; phần không hỗ trợ phải báo lý do.
+
+### 0.4 — tìm kiếm & phát
+- [ ] Search provider đồng thời có timeout/cancel, merge kết quả, danh sách tập chính xác, preserve opaque IDs.
+- [ ] Tích hợp libmpv headers/subtitles, seek/EOF error guard riêng Windows bridge; không sao chép nguyên Android engine.
+- [ ] Runtime playback test với nguồn được phép và test file local.
+
+### 0.5 — tiến độ xem & đa thiết bị
+- [ ] Thống nhất ID phim/tập ổn định giữa Mobile/Desktop, lưu position/duration/completion, resume/local offline queue, xử lý xung đột.
+- [ ] Dùng backend được cấp phép, profile isolation; kiểm thử đăng nhập hai nền tảng, đồng bộ qua các phiên, xoá dữ liệu.
+- [ ] Đánh giá hiệu năng/reduced motion, cache, JDK/native memory; tách package identity và ký MSI thích hợp.
+
+## 4. Cách làm việc sau compact
+1. Mở file TODO từ nhánh project-tracking; đọc 2 nhánh code/commit mới nhất qua GitHub.
+2. Ưu tiên P0 Android theo phản hồi người dùng và xong CI Windows; không nhảy thẳng vào runtime DEX Desktop.
+3. Kiểm tra log Actions và artifact thật. Nếu có failure, ghi thông tin bước lỗi và sửa trên đúng branch.
+4. Khi hoàn thành một tác vụ, cập nhật checklist, commit và run ID, ngày build, artifact link, tình trạng kiểm thử. Nếu user báo lỗi, thêm bug + cách tái hiện vào P0.
+5. Workspace cũ (nếu vẫn tồn tại): `v41-work` là local snapshot Android có thay đổi chưa đồng bộ toàn bộ; `desktop-enhanced-base` là 13-file patch, không phải full source. Remote branch là nguồn chính; không push thư mục local cũ nguyên khối.
+6. Tiếp tục trao đổi bằng tiếng Việt, xưng My. Báo rõ những gì đã/đang/chưa xác minh và link artifact tương ứng.
+
+## 5. Nhật ký
+- 16/12/2026: Android 4.2.1 push commit d23a968e; Actions 49810256637 success; ARM64 artifact 17006894208; chờ test seek/auto-next/login trên thiết bị.
+- 16/12/2026: Desktop fork + quyền push; commit 424a54d3; Actions 49812325707 in progress (test catalog); chờ MSI.
+- 16/12/2026: Tạo TODO trung tâm để giữ bối cảnh qua compact; cập nhật theo thực tế từ GitHub, không chứa bí mật.
