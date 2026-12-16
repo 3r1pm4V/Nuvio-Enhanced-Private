@@ -9,6 +9,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
+import kotlin.time.TimeSource
+import kotlin.time.TimeMark
+import kotlin.time.Duration.Companion.minutes
 
 // Search-only entries stay in RAM; opened titles and their episode mappings are
 // persisted under the active profile. The id contains neither URL nor plugin data.
@@ -34,6 +37,15 @@ internal object CloudStreamSessionRoutes {
     private var saveSnapshot: (Int, String) -> Unit = CloudStreamPlatformStorage::saveRoutes
     private var snapshot = Snapshot(randomToken())
     private var transient = linkedMapOf<String, Entry>()
+    private data class FreshEpisode(val entry: Entry, val revision: Long, val created: TimeMark)
+    private val freshEpisodes = linkedMapOf<String, FreshEpisode>()
+
+    fun freshEpisodeData(id: String, expectedToken: String, registryRevision: Long): String? = synchronized(lock) {
+        val fresh = freshEpisodes[id] ?: return@synchronized null
+        if (token != expectedToken || registryRevision != fresh.revision ||
+            fresh.created.elapsedNow() >= 5.minutes || resolve(id) != fresh.entry) return@synchronized null
+        fresh.entry.data
+    }
 
     fun sessionToken(): String = synchronized(lock) { token }
     fun isRoute(id: String): Boolean = id.startsWith(PREFIX)
@@ -44,6 +56,7 @@ internal object CloudStreamSessionRoutes {
         profile = null
         snapshot = Snapshot(randomToken())
         transient.clear()
+        freshEpisodes.clear()
         writable = true
         saveSnapshot = CloudStreamPlatformStorage::saveRoutes
     }
@@ -56,6 +69,7 @@ internal object CloudStreamSessionRoutes {
         token = randomToken()
         profile = profileId
         transient.clear()
+        freshEpisodes.clear()
         saveSnapshot = save
         val loaded = runCatching {
             load(profileId)?.let { json.decodeFromString<Snapshot>(it) }
@@ -88,7 +102,10 @@ internal object CloudStreamSessionRoutes {
     // The entire title group is persisted atomically; eviction cannot leave an
     // episode without its parent. Numbered episodes have stable ids independent
     // of rotating episode data. Ambiguous numbers use exact provider data only.
-    fun registerDetails(expectedToken: String, id: String, parent: Entry, videos: List<MetaVideo>, type: String): List<MetaVideo> = synchronized(lock) {
+    fun registerDetails(
+        expectedToken: String, id: String, parent: Entry, videos: List<MetaVideo>, type: String,
+        inferredIds: Set<String> = emptySet(), registryRevision: Long? = null,
+    ): List<MetaVideo> = synchronized(lock) {
         check(token == expectedToken && resolve(id) == parent) { "Profile changed" }
         val group = linkedMapOf(id to parent)
         val duplicateNumbers = videos.filter { it.season != null && it.episode != null }
@@ -100,7 +117,7 @@ internal object CloudStreamSessionRoutes {
         val mapped = if (type == "movie") videos.map { it.copy(id = id) } else videos.mapNotNull { video ->
             val data = parseCloudStreamRouteId(video.id) ?: return@mapNotNull null
             if (data.providerId != parent.providerId) return@mapNotNull null
-            val numbered = video.season != null && video.episode != null &&
+            val numbered = video.id !in inferredIds && video.season != null && video.episode != null &&
                 duplicateNumbers[video.season to video.episode] == 1
             val identity = if (numbered) "$id:episode:${video.season}:${video.episode}" else "$id:data:${data.data}"
             val stableNumber = priorNumbered[video.season to video.episode]?.singleOrNull()?.key
@@ -144,14 +161,24 @@ internal object CloudStreamSessionRoutes {
         snapshot = next
         // Snapshot should win over earlier transient data for opened titles.
         group.keys.forEach { transient.remove(it) }
+        freshEpisodes.entries.removeAll { it.value.entry.parentId == id || it.key !in snapshot.entries }
+        if (registryRevision != null) group.forEach { (key, entry) ->
+            if (entry.playbackOnly && rawIdCounts[cloudStreamRouteId(entry.providerId, entry.data)] == 1) freshEpisodes[key] = FreshEpisode(entry, registryRevision, TimeSource.Monotonic.markNow())
+        }
+        while (freshEpisodes.size > MAX_ENTRIES) freshEpisodes.remove(freshEpisodes.keys.first())
         mapped
     }
 }
 
-// Use fresh episode data, never a stale playback URL. Ambiguous matches fail.
+// Prefer the exact opaque data attached to the row the user selected.
+// A fresh response may reorder unnumbered episodes, so ordinal matches are not
+// a safe substitute. Only explicit, unique provider numbers may recover rotated data.
 internal fun CloudStreamLoadItem.resolveSavedEpisode(entry: CloudStreamSessionRoutes.Entry): String? {
-    val matches = if (entry.numbered) episodes.filter {
-        it.season == entry.season && it.episode == entry.episode
-    } else episodes.filter { it.data == entry.data }
+    val exact = episodes.filter { it.data == entry.data }
+    if (exact.size == 1) return exact.single().data
+    if (exact.size > 1 || !entry.numbered) return null
+    val matches = episodes.filter {
+        !it.numberInferred && it.season == entry.season && it.episode == entry.episode
+    }
     return matches.singleOrNull()?.data
 }

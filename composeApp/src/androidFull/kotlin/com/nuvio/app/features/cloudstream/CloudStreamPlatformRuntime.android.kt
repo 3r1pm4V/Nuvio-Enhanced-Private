@@ -453,12 +453,13 @@ private class AndroidDexCloudStreamProvider(
             tags = tags.orEmpty(),
             episodes = episodes,
         )
-        val normalized = raw.normalizedEpisodeMetadata()
+        val normalized = raw.normalizedEpisodeMetadata(animeResponse = this is AnimeLoadResponse)
         log.i {
             "CS3 metadata api=${api.name} response=${javaClass.simpleName} " +
                 "declared=${raw.type} normalized=${normalized.type} " +
                 "episodes=${episodes.size} missingNumbers=${episodes.count { it.episode == null }} " +
                 "normalizedMissing=${normalized.episodes.count { it.episode == null }} " +
+                "inferredNumbers=${normalized.episodes.count { it.numberInferred }} " +
                 "distinctData=${episodes.map { it.data }.distinct().size}"
         }
         return normalized

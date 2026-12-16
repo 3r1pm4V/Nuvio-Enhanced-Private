@@ -104,15 +104,23 @@ internal suspend fun resolveCloudStreamProviderStreams(
             } else route
             require(!parent.playbackOnly && parent.providerId == route.providerId)
             require(CloudStreamSessionRoutes.sessionToken() == token && CloudStreamSessionRoutes.isAvailable(id))
-            val loaded = CloudStreamRepository.load(parent.providerId, parent.data).getOrThrow()
-            require(loaded.providerId == route.providerId && loaded.type.nuvioType == request.type)
-            currentCoroutineContext().ensureActive()
-            val linkData = if (route.playbackOnly) loaded.resolveSavedEpisode(route)
+            val revision = CloudStreamRepository.uiState.value.registryRevision
+            val selectedData = if (route.playbackOnly)
+                CloudStreamSessionRoutes.freshEpisodeData(id, token, revision) else null
+            val linkData = selectedData ?: run {
+                val loaded = CloudStreamRepository.load(parent.providerId, parent.data).getOrThrow()
+                require(loaded.providerId == route.providerId && loaded.type.nuvioType == request.type)
+                currentCoroutineContext().ensureActive()
+                if (route.playbackOnly) loaded.resolveSavedEpisode(route)
                 else loaded.linkDataForCloudStreamRequest(request)
+            }
+            cloudStreamFetchLog.d { "CS3 episode resolution selectedPayload=${selectedData != null} resolved=${linkData != null}" }
+            require(CloudStreamRepository.uiState.value.registryRevision == revision) { "Provider changed" }
             require(!linkData.isNullOrBlank()) { "CloudStream episode no longer available" }
             require(CloudStreamSessionRoutes.sessionToken() == token && CloudStreamSessionRoutes.isAvailable(id))
             val sources = CloudStreamRepository.loadLinks(route.providerId, linkData).getOrThrow()
             currentCoroutineContext().ensureActive()
+            require(CloudStreamRepository.uiState.value.registryRevision == revision) { "Provider changed" }
             require(CloudStreamSessionRoutes.sessionToken() == token && CloudStreamSessionRoutes.isAvailable(id))
             cloudStreamSourcesToStreamItems(route.providerId, providerGroup.addonName, sources)
         }

@@ -295,6 +295,7 @@ data class CloudStreamEpisode(
     val episode: Int? = null,
     val posterUrl: String? = null,
     val description: String? = null,
+    val numberInferred: Boolean = false,
 )
 
 data class CloudStreamLoadItem(

@@ -1,4 +1,4 @@
-name: CS3 v4.1 Android fullDebug
+name: CS3 v4.1.1 Android fullDebug
 on:
   workflow_dispatch:
   push:
@@ -98,11 +98,11 @@ jobs:
       - name: Build full debug APK
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleFullDebug -Pnuvio.app.versionName=1.0.0-CS3.4.1 -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --no-configuration-cache --no-build-cache --stacktrace
+          ./gradlew :androidApp:assembleFullDebug -Pnuvio.app.versionName=1.0.0-CS3.4.1.1 -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --no-configuration-cache --no-build-cache --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.1-full-debug
+          name: Nuvio-CS3-v4.1.1-full-debug
           path: androidApp/build/outputs/apk/full/debug/*.apk
           if-no-files-found: error
           retention-days: 7
