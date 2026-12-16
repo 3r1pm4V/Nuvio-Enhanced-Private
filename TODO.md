@@ -41,6 +41,17 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - [x] V4.2.1: libmpv phân biệt raw EOF sau seek/lỗi với hết tập thật, giữ vị trí xác nhận, hủy auto-next và cập nhật tiến độ đang chờ khi lỗi; ExoPlayer không coi STATE_ENDED là hết tập khi có playerError; thêm test helper EOF. CI assemble APK success; không suy ra test unit đã chạy vì workflow chỉ assemble.
 - [x] Đã push v4.2.1, kiểm tra đủ 4 artifact ABI. Không có xác nhận chạy trên thiết bị mới nhất.
 
+### P0 — APK ký cố định / cài đè (mới, 16/12/2026)
+- [x] Xác minh Android debug có application ID `com.nuviodebug.com`, CI trước dùng keystore mặc định của runner; khác certificate giữa các build có thể khiến Android buộc gỡ app.
+- [x] Nhánh riêng `feature/cs3-stable-signing` từ v4.2.1; v4.2.2, commit `ecdb1440dd7b4e2c57b0fcea1fbb2dbdb4937d73`. Không sửa nhánh v4.2 cũ.
+- [x] CI nhận signing bundle từ secret `NUVIO_ENHANCED_SIGNING_BUNDLE`; giữ application ID, tăng versionCode theo 1000 + GitHub run number, pin SHA-256 certificate công khai, kiểm chứng 4 APK bằng apksigner + aapt, không fallback khóa debug ngẫu nhiên. Script đọc/kiểm bundle đã test với khóa tạm và khóa thật.
+- [x] Chủ repo chọn My tạo khóa riêng; đã tạo và cung cấp file bí mật cho chủ repo. Không đưa nội dung khóa/mật khẩu, private file hoặc link của nó vào GitHub/TODO.
+- [ ] Người dùng thêm **một secret** vào Settings > Secrets and variables > Actions > New repository secret. Không gửi nội dung khóa qua chat hoặc commit. Run [49814529921](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49814529921) chưa xác nhận có secret, có thể fail sớm; sau khi thêm secret re-run đúng commit/branch. 
+- [ ] Kiểm chứng CI build, APK package ID/versionCode và public fingerprint; lấy link artifact ARM64 thật.
+- [ ] Bản v4.2.1 đã cài dùng khóa debug cũ; nếu không có chính xác private key cũ thì phải sao lưu dữ liệu/repo URL/plugin rồi gỡ **một lần cuối** để cài bản ký mới. Không hứa giữ dữ liệu qua uninstall. Không gỡ trước khi bản mới build thành công.
+- [ ] Kiểm thử ít nhất hai build ký cùng khóa: cài đè giữ nguyên repo/plugin/progress, xác minh Android update chấp nhận; tiếp tục dùng đúng secret và workflow, sao lưu khóa riêng bảo mật.
+- [ ] Cân nhắc tính năng export/import danh sách repo và plugin (không đưa token / route mã hóa) làm phương án dự phòng khi đổi máy hoặc mất dữ liệu.
+
 ### P0 — kiểm thử bản Android 4.2.1 (ngay sau khi người dùng tải)
 - [ ] Kiểm tra email/password sign-in, logout/đăng nhập lại; không thu thập mật khẩu.
 - [ ] Phim Đỉnh Cao và PhimKK: nhiều phim bộ, ví dụ Người Hùng Đảo Bình Châu (20 tập ở CloudStream). So tên, số tập, nội dung thực tế tập 1, 2, giữa, cuối. Nếu lệch, đối chiếu opaque data theo từng item và response stable order, không đoán theo tên hoặc giả định đảo ngược.
@@ -109,6 +120,7 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 6. Tiếp tục trao đổi bằng tiếng Việt, xưng My. Báo rõ những gì đã/đang/chưa xác minh và link artifact tương ứng.
 
 ## 5. Nhật ký
+- 16/12/2026: triển khai v4.2.2 stable signing, chờ chủ repo thêm signing secret và kiểm thử cài đè. Bản v4.2.1 vẫn là APK build thành công gần nhất.
 - 16/12/2026: Android 4.2.1 push commit d23a968e; Actions 49810256637 success; ARM64 artifact 17006894208; chờ test seek/auto-next/login trên thiết bị.
 - 16/12/2026: Desktop fork + quyền push; commit 424a54d3; Actions 49812325707 failed trước test catalog vì local.properties thiếu.
 - 16/12/2026: Desktop CI fix aaef2a65, run mới 49813170881 queued; chờ kiểm thử và MSI.
