@@ -13,7 +13,7 @@
 ## 1. Snapshot hiện tại / nơi tiếp tục
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
-| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-v4.2` | `d23a968e8354cfdb9d8d3bf527775047de2ea241` (4.2.1) | [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637): success |
+| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `a71944d9d3027af657efb650092626c8b5f18f91` (4.2.3 signing fix) | [49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282): in progress; v4.2.1 [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637) success |
 | Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771): pending; v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test + package + verify success; MSI artifact 17009649469 |
 
 ### Tải APK hiện tại — CS3 v4.2.1
@@ -46,7 +46,7 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - [x] Nhánh riêng `feature/cs3-stable-signing` từ v4.2.1; v4.2.2, commit `ecdb1440dd7b4e2c57b0fcea1fbb2dbdb4937d73`. Không sửa nhánh v4.2 cũ.
 - [x] CI nhận signing bundle từ secret `NUVIO_ENHANCED_SIGNING_BUNDLE`; giữ application ID, tăng versionCode theo 1000 + GitHub run number, pin SHA-256 certificate công khai, kiểm chứng 4 APK bằng apksigner + aapt, không fallback khóa debug ngẫu nhiên. Script đọc/kiểm bundle đã test với khóa tạm và khóa thật.
 - [x] Chủ repo chọn My tạo khóa riêng; đã tạo và cung cấp file bí mật cho chủ repo. Không đưa nội dung khóa/mật khẩu, private file hoặc link của nó vào GitHub/TODO.
-- [x] Người dùng báo đã thêm **một secret** vào Settings > Secrets and variables > Actions. My đã re-run failed jobs của [49814529921](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49814529921) trên đúng commit ecdb1440; GitHub xác nhận yêu cầu thành công, job mới 153482666587 in_progress. Bước Require persistent signing bundle đã **success**, certificate khớp fingerprint pin; backend config check cũng success. Đang chuẩn bị Rust; chưa build/xác minh APK cuối cùng. Không in giá trị bí mật.
+- [x] Người dùng báo đã thêm **một secret** vào Settings > Secrets and variables > Actions. My đã re-run failed jobs của [49814529921](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49814529921) trên đúng commit ecdb1440; GitHub xác nhận yêu cầu thành công, job 153482666587 **failed** sau khi Gradle BUILD SUCCESSFUL (11m41s); bước apksigner verify arm64 không qua. Preflight bundle/fingerprint/backend success. Lỗi cụ thể chưa biết vì script cũ không in exit/digest/diagnostic. Không in giá trị bí mật.
 - [ ] Kiểm chứng CI build, APK package ID/versionCode và public fingerprint; lấy link artifact ARM64 thật.
 - [ ] Bản v4.2.1 đã cài dùng khóa debug cũ; nếu không có chính xác private key cũ thì phải sao lưu dữ liệu/repo URL/plugin rồi gỡ **một lần cuối** để cài bản ký mới. Không hứa giữ dữ liệu qua uninstall. Không gỡ trước khi bản mới build thành công.
 - [ ] Kiểm thử ít nhất hai build ký cùng khóa: cài đè giữ nguyên repo/plugin/progress, xác minh Android update chấp nhận; tiếp tục dùng đúng secret và workflow, sao lưu khóa riêng bảo mật.
@@ -61,6 +61,7 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - [ ] Kiểm thử tiến độ sau đóng/mở ứng dụng, tắt mạng, chuyển nguồn, đổi profile; không mất lịch sử.
 - [ ] Kiểm thử cập nhật plugin (bật/tắt tự động, version/hash thay đổi, lỗi mạng, rollback an toàn), logo và tên.
 - [ ] Profile performance: startup, frame-time/jank, memory, cache ảnh, tìm kiếm song song/cancel, danh sách dài/scroll; đo trước/sau trên cùng device. Reduced Motion đã có nhưng chưa đo được mức cải thiện.
+- [x] v4.2.3: commit a71944d9d3027af657efb650092626c8b5f18f91, explicit named enhancedDebug signing config, preflight SDK signer version, kiểm package/version, log lỗi verify và digest công khai; chỉ khi verify chưa khớp thì zipalign/sign bản tạm bằng khóa cố định đã pin, verify rồi mới thay APK. Không tạo key mới/đổi secret. 4 Python unit test mock đều pass local và CI. [Build mới 49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282) đang chạy; chưa có APK mới.
 - [ ] Kiểm thử ký APK/upgrade, cân nhắc release shrink/R8, ABI split và phát hành ổn định sau khi xác nhận chức năng.
 
 ### Các file chính để điều tra
@@ -135,3 +136,5 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - 16/12/2026: Tạo TODO trung tâm để giữ bối cảnh qua compact; cập nhật theo thực tế từ GitHub, không chứa bí mật.
 
 - 16/12/2026: Desktop v0.3 commit 376ecc33f2d2204c1ca60dc52570925869e3ad8a, push thành công; xác minh 7 file trên commit. CI 49817879771 pending. v0.2 test, package, verify success, MSI artifact 17009649469.
+
+- 16/12/2026: v4.2.2 build Gradle success nhưng APK signature verification failed, không upload artifact; v4.2.3 fix đã push và CI bắt đầu. Chưa xác minh nguyên nhân cụ thể và APK thực tế. Không đổi signing key/secret/backend.
