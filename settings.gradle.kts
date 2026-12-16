@@ -25,7 +25,7 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
-        maven("https://jitpack.io") { content { includeGroup("com.github.Blatzar"); includeGroup("com.github.teamnewpipe") } }
+        maven("https://jitpack.io") { content { includeGroup("com.github.Blatzar"); includeGroup("com.github.teamnewpipe"); includeModule("com.github.TeamNewPipe", "nanojson") } }
     }
 }
 
