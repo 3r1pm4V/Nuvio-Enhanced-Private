@@ -68,6 +68,7 @@ val releaseAppVersionCode = providers.gradleProperty("nuvio.app.versionCode").or
     ?: readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")?.toIntOrNull()
     ?: error("CURRENT_PROJECT_VERSION is missing or invalid in ${appVersionConfigFile.path}")
 val requestedTaskNames = gradle.startParameter.taskNames.map { it.substringAfterLast(':') }
+val compactDebugApk = providers.gradleProperty("nuvio.android.compactDebug").map(String::toBooleanStrict).getOrElse(false)
 val splitDebugAbis = providers.gradleProperty("nuvio.android.splitDebugAbis").map(String::toBooleanStrict).getOrElse(false)
 val buildsReleaseApks = requestedTaskNames.any {
     it.startsWith("assemble", ignoreCase = true) && it.endsWith("Release", ignoreCase = true)
@@ -164,6 +165,15 @@ android {
     buildTypes {
         getByName("debug") {
             if (enhancedSigningConfigured) signingConfig = signingConfigs.getByName("enhancedDebug")
+            if (compactDebugApk) {
+                isMinifyEnabled = true
+                isShrinkResources = false
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "../composeApp/proguard-rules.pro",
+                    "../composeApp/proguard-compact-debug.pro",
+                )
+            }
         }
         getByName("release") {
             val minifyRelease = providers.gradleProperty("releaseMinifyEnabled")
@@ -296,12 +306,12 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.compose.runtime)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
-    debugImplementation(libs.compose.uiTooling)
+    if (!compactDebugApk) debugImplementation(libs.compose.uiTooling)
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:core:1.7.0")
     androidTestImplementation(libs.androidx.testExt.junit)
     androidTestImplementation(libs.androidx.activity.compose)
     androidTestImplementation(libs.compose.foundation)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:${libs.versions.composeMultiplatform.get()}")
-    debugImplementation("androidx.compose.ui:ui-test-manifest:${libs.versions.composeMultiplatform.get()}")
+    if (!compactDebugApk) debugImplementation("androidx.compose.ui:ui-test-manifest:${libs.versions.composeMultiplatform.get()}")
 }

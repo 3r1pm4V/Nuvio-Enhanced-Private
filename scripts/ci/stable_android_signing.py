@@ -179,6 +179,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--version-name")
+    parser.add_argument("--compact", action="store_true", help="Enable conservative compact debug/R8 build")
     args = parser.parse_args()
     if not args.check and not args.version_name:
         fail("Missing --version-name.")
@@ -225,7 +226,8 @@ def main():
                                  "-Pnuvio.android.splitDebugAbis=true",
                                  "-Pnuvio.android.distribution=full",
                                  "-Pnuvio.ios.distribution=appstore",
-                                 "--no-configuration-cache", "--no-build-cache", "--stacktrace"], env=env)
+                                 "--no-configuration-cache", "--no-build-cache", "--stacktrace"] +
+                                (["-Pnuvio.android.compactDebug=true"] if args.compact else []), env=env)
         if result.returncode:
             fail("Android build failed.")
         verify_and_finalize_apks(fingerprint, version_code, env)
