@@ -1,5 +1,5 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
-**Cập nhật:** 16/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
+**Cập nhật:** 17/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
 ## Đọc trước khi tiếp tục (kể cả sau compact)
 - Đọc file này từ GitHub: https://github.com/3r1pm4V/Nuvio-Enhanced-Private/blob/project-tracking/TODO.md
@@ -13,8 +13,8 @@
 ## 1. Snapshot hiện tại / nơi tiếp tục
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
-| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `265622a9578362711136d4b5a81fba3e0e23f5e9` (4.2.4 apksig verification) | [49822301331](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331): success; ARM64 artifact [17011719346](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17011719346), 4 ABI verified; v4.2.1 previous stable |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `61fc4f5b61b0f937fbed96d1c7921c1fea0b44a4` (0.4 merged playback + resume) | [49821695725](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725): in progress; v0.3 [MSI 17011465352](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17011465352) success |
+| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-size-optimization` | `dabaf73ddfbf041820beea1a8d998c959d412004` (4.3.2 cross-device test) | [49930926421](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49930926421): in progress; [v4.3.1 ARM64](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49832679016/artifacts/17018606302) CI success, user xác nhận cài đè giữ tiến trình. Stable v4.2.4 giữ nguyên. |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `5b2a17b4c393217fa64f91fe89276d51bd68f374` (0.5 cross-device diagnostics) | [49930938651](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49930938651): in progress; [v0.4 MSI](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725/artifacts/17012546385) CI success. |
 
 ### Tải APK hiện tại — CS3 v4.2.4 (ký cố định, CI success)
 - ARM64: [17011719346](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17011719346), ZIP 84677898 bytes.
@@ -86,7 +86,8 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - [x] CI tải artifact baseline v4.2.4 ARM64 (nếu còn hạn) và xuất report raw APK compressed/uncompressed theo native/dex/assets/resources/other + top native libs, tính mức giảm thực tế. Unit test analyzer fixture local PASS. Không tải provider ngoài và không đổi secret.
 - [x] v4.3.1 commit 6df0b2beb2c205fe274e889d065cf60edb83f207: chỉ thêm 25 -dontwarn cho lớp JVM-only được báo thiếu, không bỏ keep ABI hoặc tắt R8/verify toàn cục. Không cung cấp API Java desktop; vẫn cần test Rhino/Jackson/CS3 thực tế. Upload missing_rules.txt nếu lỗi tiếp. [CI 49832679016](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49832679016) success, cả 4 ABI đã verify ký cố định.
 - [x] CI v4.3.1 success, ARM64 artifact [17018606302](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49832679016/artifacts/17018606302) ZIP 64,504,294 bytes; raw APK 71,720,250 bytes vs baseline 92,016,996 bytes (giảm 22,06%). [Report](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49832679016/artifacts/17017272921). DEX 51,062,546→30,747,104 bytes compressed; native 26,277,688 và assets 10,974,165 không đổi. Chưa xác minh tương thích thiết bị.
-- [ ] Cài đè thử từ 4.2.4, kiểm tra login, repo, plugin CS3 và JS, search, danh sách tập đúng ID, player/seek, subtitles, resume và repo sau restart. APK experiment chưa phải bản ổn định.
+- [x] Người dùng xác nhận v4.3.1 Compact cài đè thành công và vẫn giữ tiến trình đang xem. Đây là xác nhận giữ dữ liệu trên Android, không phải đồng bộ cloud.
+- [ ] Kiểm tra login, repo, plugin CS3 và JS, search, danh sách tập đúng ID, player/seek, subtitles và repo sau restart. APK experiment chưa phải bản ổn định.
 - [ ] Đánh giá mục tiêu giảm từ ZIP ARM64 ~80,76 MiB (v4.2.4) về gần 50 MiB nếu khả thi, không hy sinh chức năng khi chưa được chủ repo đồng ý.
 
 ## 3. Desktop Windows x64: trạng thái & kế hoạch
@@ -128,7 +129,7 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [ ] Chỉ công bố provider được kiểm thử; phần không hỗ trợ phải báo lý do.
 
 ### 0.4 — gộp tìm kiếm, playback và tiến độ xem (trước đây 0.4 + 0.5)
-- [x] Push commit 61fc4f5b61b0f937fbed96d1c7921c1fea0b44a4, version 0.4.0/code 47; CI [49821695725](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725) đang chạy.
+- [x] Push commit 61fc4f5b61b0f937fbed96d1c7921c1fea0b44a4, version 0.4.0/code 47; CI [49821695725](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725) success; [MSI v0.4](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725/artifacts/17012546385).
 - [x] Search đồng thời provider Kotlin JVM biên dịch sẵn; giới hạn/timeout/cancel riêng, merge kết quả và không bỏ kết quả khi một provider lỗi. Fixture 3 tập vẫn bảo toàn payload.
 - [x] Provider open media Big Buck Bunny (Blender Foundation CC BY 3.0, nguồn W3C test MP4 HTTPS, attribution và license trong UI/README). Chỉ URL cố định đã đăng ký; không chạy CS3 Android/DEX tải về.
 - [x] Lab search Big Buck Bunny > Play / Resume hoặc Play from beginning. Tạo PlayerLaunch qua player Nuvio, dùng WatchProgressRepository/profile hiện hành và ID ổn định cs3open:blender:big-buck-bunny:2008; route Continue Watching mở đúng nguồn, không qua metadata/stream resolver khác. Thêm test search/resolve, ID sai, nguồn giả, resume/restart/completed. Chờ CI.
@@ -136,6 +137,15 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [ ] Provider ngoài lab hợp pháp có mã nguồn/quyền (source adapter, không DEX), search toàn ứng dụng, headers/subtitles, seek/EOF guard chỉ sau tái hiện lỗi.
 - [ ] Đồng bộ Android–Windows: adapter Android phải dùng cùng ID, xác minh backend/profile chính thức và tiến độ giữa hai thiết bị. Tận dụng sync hiện có, chưa xác minh remote schema chấp nhận ID mới hoặc restore metadata; không thêm backend mới. Kiểm thử conflict/offline/delete.
 - [ ] Tối ưu reduced motion, cache, JDK/native memory; ký MSI nếu cần. Việc này có thể là v0.5 sau khi 0.4 ổn định.
+
+### 0.5 Windows + 4.3.2 Android — kiểm chứng đồng bộ (17/12/2026)
+- [x] Android route CS3 `cs3local:` được tạo từ salt và dữ liệu provider, cố ý loại khỏi RPC push/pull/delete; không đồng bộ ID local hoặc route/payload/token sang cloud. Windows chưa có runtime DEX. Không thay đổi các guard này.
+- [x] Hai app dùng cùng fixture Big Buck Bunny (CC BY 3.0, nguồn MP4 W3C cố định), ID `cs3open:blender:big-buck-bunny:2008`; dùng PlayerLaunch/WatchProgressRepository, không đổi DB schema, backend, khóa ký hoặc package ID. Android thêm route mở/resume từ Settings và Home, cả hai bổ sung tiêu đề builtin thay vì metadata lookup bên ngoài.
+- [x] Settings > Plugins > CloudStream (CS3) > Cross-device progress test: hiển thị vị trí đang lưu, kiểm tra RPC pull hiện có ở chế độ read-only với timeout 15s; chỉ khi Nuvio Sync, account non-guest, profile phù hợp, backend có cấu hình. Không đổi nguồn tiến độ của người dùng. Không gửi URL plugin, không ghi credentials.
+- [x] Windows CI v0.5 nhận secrets `NUVIO_LOCAL_PROPERTIES_BASE64` (giống Android) hoặc `NUVIO_SUPABASE_URL` + `NUVIO_SUPABASE_ANON_KEY`, fallback optional. Chỉ lấy các thuộc tính Supabase client được cấp quyền; từ chối key service-role, URL không an toàn; nếu không có cấu hình chỉ build local và cảnh báo. Secrets riêng mỗi repo, không tự copy; cần chủ repo cấu hình same backend được phép.
+- [x] Push Android `dabaf73ddfbf041820beea1a8d998c959d412004` (8 files), [CI 49930926421](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49930926421) đang chạy; Desktop `5b2a17b4c393217fa64f91fe89276d51bd68f374` (7 files), [CI 49930938651](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49930938651) đang chạy. Verify remote diagnostic UI matched. Thêm common test identity/resume/completed/mismatched source/metadata; chưa chạy compile/test mới tại thời điểm cập nhật; Android CI chủ yếu assemble, không suy ra unit tests đã chạy.
+- [ ] Thêm backend chính thức được cấp phép vào Desktop repo, xác nhận login cùng email/profile và nguồn Nuvio Sync. Test Android xem Big Buck Bunny 60–90s, pause/back, Check cloud progress, mở Windows và chờ sync/current position, resume; xem tiếp trên Windows rồi kiểm tra chiều ngược. Test offline/conflict/profile isolation; không đánh dấu đã sync trước khi test thật. Không cần reset/clear dữ liệu.
+- [ ] Với CS3 provider thực tế: cần port provider có quyền sang Windows và thiết kế ID canonical mang ý nghĩa chung (không dùng session-salted route), ánh xạ local per-device; kiểm tra backend schema/resume/trùng tập trước khi đổi định dạng đồng bộ. Chưa triển khai đồng bộ mọi plugin CS3.
 
 ## 4. Cách làm việc sau compact
 1. Mở file TODO từ nhánh project-tracking; đọc 2 nhánh code/commit mới nhất qua GitHub.
@@ -173,3 +183,5 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - 16/12/2026: v4.3.0 failed R8 (missing java.beans/jdk.dynalink), v4.3.1 fix 6df0b2beb2c205fe274e889d065cf60edb83f207, run 49832679016 đang chạy. Chưa có APK compact.
 
 - 16/12/2026: v4.3.1 CI 49832679016 SUCCESS, APK ARM64 71,720,250 bytes, giảm 22,06% so v4.2.4; ZIP 64,504,294 bytes (61,52 MiB). Artifacts: ARM64 17018606302, ARMv7 17016713393, x86 17018591384, x86_64 17018810832; size-report 17017272921. Chờ user kiểm thử cài đè và CS3 trước khi nâng stable.
+
+- 17/12/2026: User xác nhận Android v4.3.1 cài đè vẫn giữ tiến trình. Windows v0.4 CI success. Android 4.3.2 và Desktop 0.5 đã push, CI đang chạy, chờ test chung fixture và xác minh backend được cấp phép; giữ ổn định 4.2.4/4.3.1, không force push.
