@@ -48,13 +48,10 @@ private val LocalSkeletonAnimation = staticCompositionLocalOf<SkeletonAnimation?
 
 @Composable
 internal fun SkeletonAnimationProvider(content: @Composable () -> Unit) {
-    if (LocalReducedMotion.current) {
-        CompositionLocalProvider(LocalSkeletonAnimation provides null, content = content)
-        return
-    }
+    val reducedMotion = LocalReducedMotion.current
     val animation = remember { SkeletonAnimation() }
     val isActive by remember { derivedStateOf { animation.consumers > 0 } }
-    if (isActive) {
+    if (!reducedMotion && isActive) {
         LaunchedEffect(animation) {
             animation.progress.snapTo(0f)
             animation.progress.animateTo(
@@ -63,7 +60,7 @@ internal fun SkeletonAnimationProvider(content: @Composable () -> Unit) {
             )
         }
     }
-    CompositionLocalProvider(LocalSkeletonAnimation provides animation, content = content)
+    CompositionLocalProvider(LocalSkeletonAnimation provides animation.takeUnless { reducedMotion }, content = content)
 }
 
 @Composable
