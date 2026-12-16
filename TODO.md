@@ -13,7 +13,7 @@
 ## 1. Snapshot hiện tại / nơi tiếp tục
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
-| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `a71944d9d3027af657efb650092626c8b5f18f91` (4.2.3 signing fix) | [49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282): in progress (backend, signing preflight, mock tests, Rust success; build/sign đang chạy); v4.2.1 [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637) success |
+| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `265622a9578362711136d4b5a81fba3e0e23f5e9` (4.2.4 apksig verification) | [49822301331](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331): in progress; v4.2.1 [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637) success |
 | Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `61fc4f5b61b0f937fbed96d1c7921c1fea0b44a4` (0.4 merged playback + resume) | [49821695725](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725): in progress; v0.3 [MSI 17011465352](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17011465352) success |
 
 ### Tải APK hiện tại — CS3 v4.2.1
@@ -61,7 +61,8 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - [ ] Kiểm thử tiến độ sau đóng/mở ứng dụng, tắt mạng, chuyển nguồn, đổi profile; không mất lịch sử.
 - [ ] Kiểm thử cập nhật plugin (bật/tắt tự động, version/hash thay đổi, lỗi mạng, rollback an toàn), logo và tên.
 - [ ] Profile performance: startup, frame-time/jank, memory, cache ảnh, tìm kiếm song song/cancel, danh sách dài/scroll; đo trước/sau trên cùng device. Reduced Motion đã có nhưng chưa đo được mức cải thiện.
-- [x] v4.2.3: commit a71944d9d3027af657efb650092626c8b5f18f91, explicit named enhancedDebug signing config, preflight SDK signer version, kiểm package/version, log lỗi verify và digest công khai; chỉ khi verify chưa khớp thì zipalign/sign bản tạm bằng khóa cố định đã pin, verify rồi mới thay APK. Không tạo key mới/đổi secret. 4 Python unit test mock đều pass local và CI. [Build mới 49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282) đang chạy; chưa có APK mới.
+- [x] v4.2.3: commit a71944d9d3027af657efb650092626c8b5f18f91, explicit named enhancedDebug signing config, preflight SDK signer version, kiểm package/version, log lỗi verify và digest công khai; chỉ khi verify chưa khớp thì zipalign/sign bản tạm bằng khóa cố định đã pin, verify rồi mới thay APK. Không tạo key mới/đổi secret. 4 Python unit test mock đều pass local và CI. [Build mới 49819231282](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49819231282) đã failed sau Gradle BUILD SUCCESSFUL 11m15s. Log apksigner verify exit=0 nhưng digest=[] ở cả APK gốc và ký lại; lỗi parser định dạng tool mới, chưa xác nhận cert thực tế. Không upload.
+- [x] v4.2.4: commit 265622a9578362711136d4b5a81fba3e0e23f5e9; thay parser text apksigner bằng Java API ApkVerifier SDK, SHA-256 DER chứng chỉ thực tế, kiểm tra signer trên các scheme (không chấp nhận cert khác), pin và package/version giữ nguyên. Thêm probe APK aapt2 nhỏ ký thật + verify trước Gradle, 4 mock unit tests local pass. [CI 49822301331](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331) đang chạy; chưa có APK.
 - [ ] Kiểm thử ký APK/upgrade, cân nhắc release shrink/R8, ABI split và phát hành ổn định sau khi xác nhận chức năng.
 
 ### Các file chính để điều tra
@@ -146,3 +147,5 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - Người dùng thường dùng điện thoại, ưu tiên sửa trực tiếp GitHub và cung cấp link artifact thật. Không tự force push hoặc merge. File này là nguồn bàn giao, kiểm tra trạng thái remote mới nhất trước khi tiếp tục. Không chứa bí mật.
 
 - 16/12/2026: Người dùng yêu cầu gộp Desktop v0.4 + v0.5 thành v0.4, test Windows ngày 17/12. Đã push 9 file và xác minh đúng nội dung; CI 49821695725 đang chạy. Android v4.2.3 49819231282 vẫn build/sign, không có artifact mới khi kiểm tra.
+
+- 16/12/2026: v4.2.3 run 49819231282 failed, Gradle build success 11m15s; apksigner exit=0 nhưng parser không lấy digest trên SDK mới. v4.2.4 đổi sang SDK apksig Java API, probe ký thật trước build; CI 49822301331 đang chạy. Không đổi khóa/pin/secret/backend/application ID; chờ xác minh APK final.
