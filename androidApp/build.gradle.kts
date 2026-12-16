@@ -35,6 +35,27 @@ fun envOrLocalProperty(key: String): String? =
     providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotBlank() }
         ?: localProps.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
 
+// A persistent signing key for Enhanced debug APKs, supplied only through the environment.
+val enhancedSigningFile = envOrLocalProperty("NUVIO_ENHANCED_SIGNING_FILE")
+val enhancedSigningStorePassword = envOrLocalProperty("NUVIO_ENHANCED_SIGNING_STORE_PASSWORD")
+val enhancedSigningAlias = envOrLocalProperty("NUVIO_ENHANCED_SIGNING_ALIAS")
+val enhancedSigningKeyPassword = envOrLocalProperty("NUVIO_ENHANCED_SIGNING_KEY_PASSWORD")
+val enhancedSigningStoreType = envOrLocalProperty("NUVIO_ENHANCED_SIGNING_STORE_TYPE")
+val requireEnhancedSigning = providers.gradleProperty("nuvio.android.requireStableDebugSigning")
+    .map(String::toBooleanStrict).getOrElse(false)
+val enhancedSigningConfigured = listOf(
+    enhancedSigningFile, enhancedSigningStorePassword, enhancedSigningAlias,
+    enhancedSigningKeyPassword, enhancedSigningStoreType,
+).all { !it.isNullOrBlank() }
+require(!requireEnhancedSigning || enhancedSigningConfigured) {
+    "Stable Enhanced signing required; configure the persistent CI signing bundle."
+}
+if (enhancedSigningConfigured) {
+    require(rootProject.file(requireNotNull(enhancedSigningFile)).isFile) {
+        "Enhanced signing keystore file is missing."
+    }
+}
+
 val sentryAuthToken = envOrLocalProperty("SENTRY_AUTH_TOKEN")
 val sentryOrg = envOrLocalProperty("SENTRY_ORG")
 val sentryProject = envOrLocalProperty("SENTRY_PROJECT")
@@ -43,8 +64,8 @@ val appVersionConfigFile = rootProject.file("iosApp/Configuration/Version.xcconf
 val releaseAppVersionName = providers.gradleProperty("nuvio.app.versionName").orNull
     ?: readXcconfigValue(appVersionConfigFile, "MARKETING_VERSION")
     ?: error("MARKETING_VERSION is missing from ${appVersionConfigFile.path}")
-val releaseAppVersionCode = readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")
-    ?.toIntOrNull()
+val releaseAppVersionCode = providers.gradleProperty("nuvio.app.versionCode").orNull?.toInt()
+    ?: readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")?.toIntOrNull()
     ?: error("CURRENT_PROJECT_VERSION is missing or invalid in ${appVersionConfigFile.path}")
 val requestedTaskNames = gradle.startParameter.taskNames.map { it.substringAfterLast(':') }
 val splitDebugAbis = providers.gradleProperty("nuvio.android.splitDebugAbis").map(String::toBooleanStrict).getOrElse(false)
@@ -58,6 +79,15 @@ android {
     compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     signingConfigs {
+        getByName("debug") {
+            if (enhancedSigningConfigured) {
+                storeFile = rootProject.file(requireNotNull(enhancedSigningFile))
+                storePassword = requireNotNull(enhancedSigningStorePassword)
+                keyAlias = requireNotNull(enhancedSigningAlias)
+                keyPassword = requireNotNull(enhancedSigningKeyPassword)
+                storeType = requireNotNull(enhancedSigningStoreType)
+            }
+        }
         create("release") {
             if (releaseKeystore != null && releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null) {
                 storeFile = releaseKeystore

@@ -48,3 +48,9 @@ local.properties
 build-log*
 *.apk
 *.aab
+
+# Enhanced stable signing CI helper and local private bundle
+!scripts/ci/
+!scripts/ci/stable_android_signing.py
+nuvio-enhanced-signing-bundle*.json
+!scripts/ci/create_enhanced_signing_bundle.py

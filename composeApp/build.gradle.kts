@@ -241,8 +241,8 @@ val releaseAppVersionName = providers.gradleProperty("nuvio.app.versionName").or
 val iosReleaseDisabledPhases = providers.gradleProperty("nuvio.ios.releaseDisablePhases").orNull
     ?.trim()
     ?.takeIf { it.isNotEmpty() }
-val releaseAppVersionCode = readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")
-    ?.toIntOrNull()
+val releaseAppVersionCode = providers.gradleProperty("nuvio.app.versionCode").orNull?.toInt()
+    ?: readXcconfigValue(appVersionConfigFile, "CURRENT_PROJECT_VERSION")?.toIntOrNull()
     ?: error("CURRENT_PROJECT_VERSION is missing or invalid in ${appVersionConfigFile.path}")
 val iosDistribution = (
     providers.gradleProperty("nuvio.ios.distribution").orNull
