@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-v4.2` | `d23a968e8354cfdb9d8d3bf527775047de2ea241` (4.2.1) | [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637): success |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771): pending; v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test catalog success, đang package MSI |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771): pending; v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test + package + verify success; MSI artifact 17009649469 |
 
 ### Tải APK hiện tại — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
@@ -92,7 +92,7 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [x] Viết mã Settings > Plugins > CloudStream (CS3): nhập URL, trạng thái tải/HTTP error, tên/logo/author/version/status/hash, filter, xem thêm, xóa, refresh. Lưu riêng account/profile; lưu snapshot JSON atomically. Check metadata khi mở trang nếu đã 24h; không có auto-download/background updater.
 - [x] CS3 catalog riêng, không sửa runtime QuickJS. Cần kiểm thử giao diện/runtime để xác nhận không ảnh hưởng.
 - [x] UI ghi rõ metadata-only, DEX không chạy Desktop, không nút cài/execute.
-- [x] Thêm test persist/reload, dedup redirect aliases, version changes, refresh fail giữ snapshot, auto-refresh preference, không đè cache hỏng. Test catalog đã success; CI run 49816421534 đang package MSI.
+- [x] Thêm test persist/reload, dedup redirect aliases, version changes, refresh fail giữ snapshot, auto-refresh preference, không đè cache hỏng. Test catalog + package MSI + verify success; artifact [v0.2 MSI](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534/artifacts/17009649469) (213203226 bytes).
 - [ ] Kiểm thử thực tế giao diện với repo công khai được phép; cancel/profile switch, lỗi HTTP, offline, theme, long list và cài song song Windows. Sau khi CI thành công lấy artifact MSI v0.2 thật; không gọi v0.2 là runtime CS3.
 
 ### 0.3 — JVM runtime lab (đã push)
@@ -134,4 +134,4 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - 16/12/2026: Desktop CI fix aaef2a65, run 49813170881 success; MSI artifact 17007971385; chưa kiểm thử cài đặt.
 - 16/12/2026: Tạo TODO trung tâm để giữ bối cảnh qua compact; cập nhật theo thực tế từ GitHub, không chứa bí mật.
 
-- 16/12/2026: Desktop v0.3 commit 376ecc33f2d2204c1ca60dc52570925869e3ad8a, push thành công; xác minh 7 file trên commit. CI 49817879771 pending. v0.2 test catalog success, packaging chưa hoàn tất.
+- 16/12/2026: Desktop v0.3 commit 376ecc33f2d2204c1ca60dc52570925869e3ad8a, push thành công; xác minh 7 file trên commit. CI 49817879771 pending. v0.2 test, package, verify success, MSI artifact 17009649469.
