@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
     var expanded by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("CloudStream / CS3 (Experimental)", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+        Cs3SyncTestPanel()
         Text("Only install and enable trusted, authorized providers. CS3 runs native code with app permissions; SHA-256 is not a safety certificate.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (!state.securityWarningAccepted) {
             Button(onClick = repository::acceptSecurityWarning) { Text("I understand the risk") }

@@ -1,6 +1,7 @@
 package com.nuvio.app.features.watchprogress
 
 import com.nuvio.app.features.cloudstream.CloudStreamSessionRoutes
+import com.nuvio.app.features.cloudstream.Cs3OpenMedia
 
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.tracking.WatchProgressSource
@@ -47,7 +48,7 @@ internal fun enrichWatchProgressEntry(
 }
 
 internal fun WatchProgressEntry.needsRemoteMetadataEnrichment(): Boolean =
-    !CloudStreamSessionRoutes.isRoute(parentMetaId) && (
+    !CloudStreamSessionRoutes.isRoute(parentMetaId) && !Cs3OpenMedia.matches(parentMetaId, videoId) && (
         title.isBlank() ||
             title.equals(parentMetaId, ignoreCase = true) ||
             poster.isNullOrBlank() ||
