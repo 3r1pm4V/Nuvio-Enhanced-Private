@@ -81,9 +81,10 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - `.github/workflows/cs3-full-debug.yml` — Android build, artifacts, secret injection. Lấy bản remote trước khi sửa vì file trong workspace cũ có thể khác.
 
 ### Android v4.3.0 — compact APK experiment
-- [x] Tạo nhánh riêng `feature/cs3-size-optimization` từ stable v4.2.4 265622a9, commit ee0fd0aeb6da4fd32151b73fe17d7abf772368fc; không thay đổi stable branch. [CI 49826310301](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49826310301) đang chạy.
+- [x] Tạo nhánh riêng `feature/cs3-size-optimization` từ stable v4.2.4 265622a9, commit ee0fd0aeb6da4fd32151b73fe17d7abf772368fc; không thay đổi stable branch. [CI 49826310301](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49826310301) failed ở minifyFullDebugWithR8: 25 lớp java.beans/jdk.dynalink không có trong Android. Không phải lỗi ký.
 - [x] Bật opt-in R8 code shrinking trên fullDebug qua --compact, không obfuscation/optimization, giữ CS3 API + dynamic provider dependencies, rule player/JNI/serializer hiện có. Chỉ bỏ UI tooling/test-manifest debug; không bỏ player/codec, không resource shrink ở bước đầu, không đổi chữ ký/package ID.
 - [x] CI tải artifact baseline v4.2.4 ARM64 (nếu còn hạn) và xuất report raw APK compressed/uncompressed theo native/dex/assets/resources/other + top native libs, tính mức giảm thực tế. Unit test analyzer fixture local PASS. Không tải provider ngoài và không đổi secret.
+- [x] v4.3.1 commit 6df0b2beb2c205fe274e889d065cf60edb83f207: chỉ thêm 25 -dontwarn cho lớp JVM-only được báo thiếu, không bỏ keep ABI hoặc tắt R8/verify toàn cục. Không cung cấp API Java desktop; vẫn cần test Rhino/Jackson/CS3 thực tế. Upload missing_rules.txt nếu lỗi tiếp. [CI 49832679016](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49832679016) đang chạy.
 - [ ] Chờ CI build, verify cùng pinned signing certificate, report dung lượng thật; nếu R8 build lỗi đọc log cụ thể, không thêm -dontwarn toàn cục hoặc bỏ kiểm tra chữ ký. Nếu thành công nhưng không nhẹ hơn, đọc report rồi tối ưu native/resources trên dữ liệu; không tuyên bố đã tối ưu khi chưa đo.
 - [ ] Cài đè thử từ 4.2.4, kiểm tra login, repo, plugin CS3 và JS, search, danh sách tập đúng ID, player/seek, subtitles, resume và repo sau restart. APK experiment chưa phải bản ổn định.
 - [ ] Đánh giá mục tiêu giảm từ ZIP ARM64 ~80,76 MiB (v4.2.4) về gần 50 MiB nếu khả thi, không hy sinh chức năng khi chưa được chủ repo đồng ý.
@@ -168,3 +169,5 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - 16/12/2026: Android v4.2.4 CI 49822301331 SUCCESS toàn bộ, ký và xác minh APK cuối cả bốn ABI thành công, artifact ARM64 17011719346 (84677898 bytes). Chờ user kiểm thử cài đặt, đăng nhập, nâng cấp giữ dữ liệu với bản ký cùng cert; không đổi key.
 
 - 16/12/2026: Android v4.3.0 compact branch ee0fd0aeb6da4fd32151b73fe17d7abf772368fc, push 6 file đã match nội dung, CI 49826310301 in progress. Bản ổn định v4.2.4 vẫn tải được.
+
+- 16/12/2026: v4.3.0 failed R8 (missing java.beans/jdk.dynalink), v4.3.1 fix 6df0b2beb2c205fe274e889d065cf60edb83f207, run 49832679016 đang chạy. Chưa có APK compact.
