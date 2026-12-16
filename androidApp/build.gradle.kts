@@ -79,8 +79,8 @@ android {
     compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
 
     signingConfigs {
-        getByName("debug") {
-            if (enhancedSigningConfigured) {
+        if (enhancedSigningConfigured) {
+            create("enhancedDebug") {
                 storeFile = rootProject.file(requireNotNull(enhancedSigningFile))
                 storePassword = requireNotNull(enhancedSigningStorePassword)
                 keyAlias = requireNotNull(enhancedSigningAlias)
@@ -162,6 +162,9 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            if (enhancedSigningConfigured) signingConfig = signingConfigs.getByName("enhancedDebug")
+        }
         getByName("release") {
             val minifyRelease = providers.gradleProperty("releaseMinifyEnabled")
                 .map(String::toBooleanStrict)
