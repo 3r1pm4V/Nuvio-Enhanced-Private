@@ -13,10 +13,17 @@
 ## 1. Snapshot hiện tại / nơi tiếp tục
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
-| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `265622a9578362711136d4b5a81fba3e0e23f5e9` (4.2.4 apksig verification) | [49822301331](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331): in progress, probe ký thật + apksig PASS; v4.2.1 [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637) success |
+| Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-stable-signing` | `265622a9578362711136d4b5a81fba3e0e23f5e9` (4.2.4 apksig verification) | [49822301331](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331): success; ARM64 artifact [17011719346](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17011719346), 4 ABI verified; v4.2.1 previous stable |
 | Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `61fc4f5b61b0f937fbed96d1c7921c1fea0b44a4` (0.4 merged playback + resume) | [49821695725](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49821695725): in progress; v0.3 [MSI 17011465352](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49817879771/artifacts/17011465352) success |
 
-### Tải APK hiện tại — CS3 v4.2.1
+### Tải APK hiện tại — CS3 v4.2.4 (ký cố định, CI success)
+- ARM64: [17011719346](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17011719346), ZIP 84677898 bytes.
+- ARMv7: [17011249628](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17011249628).
+- x86: [17012857996](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17012857996).
+- x86_64: [17012858013](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17012858013).
+- Cả 4 ABI đã pass verify chứng chỉ pin, package ID/versionCode và kiểm tra standalone ABI; chưa test cài đè thực tế. Giữ nguyên secret/khoá ký cho build sau.
+
+### Bản APK trước — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
 - ARMv7: [17004619752](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17004619752).
 - x86: [17004844543](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17004844543).
@@ -149,3 +156,5 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - 16/12/2026: Người dùng yêu cầu gộp Desktop v0.4 + v0.5 thành v0.4, test Windows ngày 17/12. Đã push 9 file và xác minh đúng nội dung; CI 49821695725 đang chạy. Android v4.2.3 49819231282 vẫn build/sign, không có artifact mới khi kiểm tra.
 
 - 16/12/2026: v4.2.3 run 49819231282 failed, Gradle build success 11m15s; apksigner exit=0 nhưng parser không lấy digest trên SDK mới. v4.2.4 đổi sang SDK apksig Java API, probe ký thật trước build đã PASS trên runner cùng pin; CI 49822301331 đang chạy Rust/build. Không đổi khóa/pin/secret/backend/application ID; chờ xác minh APK final.
+
+- 16/12/2026: Android v4.2.4 CI 49822301331 SUCCESS toàn bộ, ký và xác minh APK cuối cả bốn ABI thành công, artifact ARM64 17011719346 (84677898 bytes). Chờ user kiểm thử cài đặt, đăng nhập, nâng cấp giữ dữ liệu với bản ký cùng cert; không đổi key.
