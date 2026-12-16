@@ -40,6 +40,7 @@ import com.nuvio.app.features.profiles.ProfileSwitcherTab
 import com.nuvio.app.features.settings.NavBarStyle
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.kyant.backdrop.Backdrop
+import com.nuvio.app.core.ui.LocalReducedMotion
 import com.nuvio.app.core.ui.glass.nuvioBackdropSource
 import com.nuvio.app.core.ui.glass.rememberNuvioBackdrop
 import com.nuvio.app.core.ui.glass.LiquidGlassEffectDefaults
@@ -107,7 +108,8 @@ internal fun MainTabsDestination(
         val floatingBarOnTop = navBarStyleSetting != NavBarStyle.CLASSIC && navBarPosition == NavBarPosition.TOP
         // The backdrop source is only consumed by the custom floating bar, not native or CLASSIC navigation.
         val floatingBarVisible = tabsRouteActive && !useNativeBottomTabs && navBarStyleSetting != NavBarStyle.CLASSIC
-        val navBarBackdrop = if (floatingBarVisible) rememberNuvioBackdrop() else null
+        val reducedMotion = LocalReducedMotion.current
+        val navBarBackdrop = if (floatingBarVisible && !reducedMotion) rememberNuvioBackdrop() else null
         val floatingNavigationItems = mainFloatingNavigationItems(
             highlightedTab = highlightedTab,
             showLiveTv = showLiveTvInNavigation,
@@ -162,7 +164,7 @@ internal fun MainTabsDestination(
                                     Modifier
                                 },
                             )
-                            .then(if (tabsRouteActive && navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
+                            .then(if (!reducedMotion && tabsRouteActive && navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
                             .padding(innerPadding),
                     )
                 }
@@ -184,7 +186,10 @@ internal fun MainTabsDestination(
                     when (navBarStyleSetting) {
                         NavBarStyle.EXPANDED -> navBarScrollState.expand()
                         NavBarStyle.COMPACT -> navBarScrollState.collapse()
-                        else -> {}
+                        else -> {
+                            if (reducedMotion) navBarScrollState.expand()
+                            Unit
+                        }
                     }
                     MainFloatingNavigationBar(
                         modifier = Modifier.align(if (floatingBarOnTop) Alignment.TopCenter else Alignment.BottomCenter),

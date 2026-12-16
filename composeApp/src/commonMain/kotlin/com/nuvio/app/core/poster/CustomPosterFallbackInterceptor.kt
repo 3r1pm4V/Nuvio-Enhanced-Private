@@ -3,6 +3,8 @@ package com.nuvio.app.core.poster
 import coil3.intercept.Interceptor
 import coil3.request.ImageResult
 import coil3.request.ErrorResult
+import coil3.request.crossfade
+import com.nuvio.app.features.settings.ThemeSettingsRepository
 
 /**
  * Coil interceptor that detects failed custom poster loads and retries with the
@@ -15,19 +17,22 @@ class CustomPosterFallbackInterceptor : Interceptor {
     }
 
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
-        val extras = chain.request.memoryCacheKeyExtras
+        val effectiveChain = if (ThemeSettingsRepository.reducedMotion.value) {
+            chain.withRequest(chain.request.newBuilder().crossfade(false).build())
+        } else chain
+        val extras = effectiveChain.request.memoryCacheKeyExtras
         val hasFallback = extras.containsKey(FALLBACK_URL_KEY)
 
-        val result = chain.proceed()
+        val result = effectiveChain.proceed()
 
         if (result is ErrorResult && hasFallback) {
             val fallbackUrl = extras[FALLBACK_URL_KEY]
             if (!fallbackUrl.isNullOrBlank()) {
-                val fallbackRequest = chain.request.newBuilder()
+                val fallbackRequest = effectiveChain.request.newBuilder()
                     .data(fallbackUrl)
                     .memoryCacheKeyExtras(extras - FALLBACK_URL_KEY)
                     .build()
-                return chain.withRequest(fallbackRequest).proceed()
+                return effectiveChain.withRequest(fallbackRequest).proceed()
             }
         }
 

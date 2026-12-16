@@ -725,7 +725,7 @@ fun MetaDetailsScreen(
                 val heroTrailerCandidate = remember(meta.trailers) {
                     selectHeroTrailer(meta.trailers)
                 }
-                val heroTrailerPlaybackEnabled = AppFeaturePolicy.heroTrailerPlaybackSupported &&
+                val heroTrailerPlaybackEnabled = !reducedMotion && AppFeaturePolicy.heroTrailerPlaybackSupported &&
                     inAppTrailerPlaybackEnabled &&
                     metaScreenSettingsUiState.heroTrailerPlayback
                 var heroTrailerPlaybackSource by remember(meta.id, heroTrailerCandidate?.id) { mutableStateOf<TrailerPlaybackSource?>(null) }
@@ -1274,7 +1274,7 @@ fun MetaDetailsScreen(
                                     state = listState,
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .nestedScroll(heroStretchState.nestedScrollConnection)
+                                        .then(if (reducedMotion) Modifier else Modifier.nestedScroll(heroStretchState.nestedScrollConnection))
                                         .zIndex(1f),
                                 ) {
                                     item(key = "detail-hero") {

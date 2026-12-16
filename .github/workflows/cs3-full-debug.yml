@@ -1,8 +1,8 @@
-name: CS3 v4.1.1 Android fullDebug
+name: CS3 v4.2 Android ABI builds
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'feature/cs3-v4.1']
+    branches: ['feature/cs3-v4.2']
 permissions:
   contents: read
 concurrency:
@@ -98,12 +98,61 @@ jobs:
       - name: Build full debug APK
         run: |
           chmod +x gradlew
-          ./gradlew :androidApp:assembleFullDebug -Pnuvio.app.versionName=1.0.0-CS3.4.1.1 -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --no-configuration-cache --no-build-cache --stacktrace
-      - name: Upload APK
+          ./gradlew :androidApp:assembleFullDebug -Pnuvio.app.versionName=1.0.0-CS3.4.2 -Pnuvio.android.splitDebugAbis=true -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --no-configuration-cache --no-build-cache --stacktrace
+      - name: Verify standalone APK architecture and report download sizes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from shutil import copy2
+          from zipfile import ZipFile
+          abis = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
+          output = Path("androidApp/build/outputs/apk/full/debug")
+          destination = Path("abi-apks")
+          destination.mkdir(exist_ok=True)
+          found = set()
+          for apk in sorted(output.glob("*.apk")):
+              with ZipFile(apk) as archive:
+                  native = {p.split("/")[1] for p in archive.namelist()
+                            if p.startswith("lib/") and p.endswith(".so")}
+                  has_dex = "classes.dex" in archive.namelist()
+              if len(native) != 1 or not native <= abis or not has_dex:
+                  raise SystemExit("Expected a standalone single-ABI APK: " + apk.name)
+              abi = native.pop()
+              if abi in found:
+                  raise SystemExit("Duplicate APK for " + abi)
+              found.add(abi)
+              target = destination / ("Nuvio-CS3-v4.2-" + abi + ".apk")
+              copy2(apk, target)
+              print(f"{abi}: {target.stat().st_size / 1024 / 1024:.2f} MiB")
+          if found != abis:
+              raise SystemExit("Missing verified ABI outputs: " + ", ".join(sorted(abis - found)))
+          PY
+      - name: Upload arm64-v8a APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.1.1-full-debug
-          path: androidApp/build/outputs/apk/full/debug/*.apk
+          name: Nuvio-CS3-v4.2-arm64-v8a
+          path: abi-apks/Nuvio-CS3-v4.2-arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload armeabi-v7a APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nuvio-CS3-v4.2-armeabi-v7a
+          path: abi-apks/Nuvio-CS3-v4.2-armeabi-v7a.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload x86 APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nuvio-CS3-v4.2-x86
+          path: abi-apks/Nuvio-CS3-v4.2-x86.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload x86_64 APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nuvio-CS3-v4.2-x86_64
+          path: abi-apks/Nuvio-CS3-v4.2-x86_64.apk
           if-no-files-found: error
           retention-days: 7
       - name: Remove local runtime properties

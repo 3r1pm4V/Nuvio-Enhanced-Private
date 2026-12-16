@@ -52,12 +52,13 @@ internal fun PosterRowImagePrefetchEffect(
     state: LazyListState,
     targets: List<PosterPrefetchTarget?>,
 ) {
-    if (targets.isEmpty()) return
+    if (targets.isEmpty() || !LocalScreenActive.current) return
+    val aheadCount = if (LocalReducedMotion.current) 2 else ShelfImagePrefetchAheadCount
     val platformContext = LocalPlatformContext.current
     val density = LocalDensity.current
     val basePosterWidthDp = rememberPosterCardStyleUiState().widthDp
 
-    LaunchedEffect(state, platformContext, density, basePosterWidthDp, targets) {
+    LaunchedEffect(state, platformContext, density, basePosterWidthDp, targets, aheadCount) {
         val imageLoader = SingletonImageLoader.get(platformContext)
         val enqueued = HashSet<Int>()
         snapshotFlow { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
@@ -66,7 +67,7 @@ internal fun PosterRowImagePrefetchEffect(
             .collect { lastVisible ->
                 val items = targets
                 val from = lastVisible + 1 + ShelfImagePrefetchSkipCount
-                val to = min(items.lastIndex, lastVisible + ShelfImagePrefetchSkipCount + ShelfImagePrefetchAheadCount)
+                val to = min(items.lastIndex, lastVisible + ShelfImagePrefetchSkipCount + aheadCount)
                 for (index in from..to) {
                     if (!enqueued.add(index)) continue
                     val target = items[index] ?: continue

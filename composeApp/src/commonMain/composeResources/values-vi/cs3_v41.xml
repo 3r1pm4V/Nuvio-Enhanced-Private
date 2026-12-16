@@ -1,4 +1,4 @@
 <resources>
     <string name="settings_appearance_reduced_motion">Giảm hiệu ứng chuyển động</string>
-    <string name="settings_appearance_reduced_motion_description">Tắt hiệu ứng phóng poster, ánh sáng chạy khi tải và nền điện ảnh để duyệt phim mượt hơn.</string>
+    <string name="settings_appearance_reduced_motion_description">Giao diện nhẹ: tắt trailer tự phát, tự chuyển poster, hiệu ứng zoom, ánh sáng chạy khi tải và làm mờ thanh điều hướng; giảm tải trước nội dung.</string>
 </resources>

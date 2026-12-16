@@ -77,6 +77,7 @@ import coil3.request.ImageRequest
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.build.TrailerPlaybackMode
 import com.nuvio.app.core.format.formatReleaseDateForDisplay
+import com.nuvio.app.core.ui.LocalReducedMotion
 import com.nuvio.app.core.ui.LocalDynamicArtworkBackgroundColor
 import com.nuvio.app.core.ui.platformPhysicalTopInset
 import com.nuvio.app.core.ui.rememberDynamicArtworkBackgroundEnabled
@@ -231,7 +232,8 @@ internal fun HomeHeroSection(
     }
     val coroutineScope = rememberCoroutineScope()
     val autoScrollPage = pagerState.settledPage
-    val effectiveTrailerPlaybackEnabled = trailerPlaybackEnabled &&
+    val reducedMotion = LocalReducedMotion.current
+    val effectiveTrailerPlaybackEnabled = !reducedMotion && trailerPlaybackEnabled &&
         AppFeaturePolicy.heroTrailerPlaybackSupported &&
         AppFeaturePolicy.trailerPlaybackMode == TrailerPlaybackMode.IN_APP &&
         !MiniPlayerController.isActive
@@ -247,8 +249,8 @@ internal fun HomeHeroSection(
         }
     }
 
-    ScreenActivityEffect(autoScrollPage, items.size, effectiveTrailerPlaybackEnabled) { active ->
-        if (!active || items.size <= 1 || effectiveTrailerPlaybackEnabled) return@ScreenActivityEffect
+    ScreenActivityEffect(autoScrollPage, items.size, effectiveTrailerPlaybackEnabled, reducedMotion) { active ->
+        if (!active || reducedMotion || items.size <= 1 || effectiveTrailerPlaybackEnabled) return@ScreenActivityEffect
         delay(HERO_AUTO_SCROLL_INTERVAL_MS)
         while (pagerState.isScrollInProgress) {
             delay(100L)
@@ -352,7 +354,8 @@ internal fun HomeHeroSection(
             }
 
             val platformContext = LocalPlatformContext.current
-            LaunchedEffect(pagerState.settledPage, items, effectiveArtworkSource) {
+            ScreenActivityEffect(pagerState.settledPage, items, effectiveArtworkSource, reducedMotion) { active ->
+                if (!active || reducedMotion) return@ScreenActivityEffect
                 val settled = pagerState.settledPage
                 val neighbours = listOf(settled + 1, settled - 1)
                     .filter { page -> page >= 0 && items.size > 1 }

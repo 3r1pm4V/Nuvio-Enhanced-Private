@@ -1596,7 +1596,7 @@ internal fun MainAppContent(
         ) {
             val nativeTabBarOwnsChrome = useNativeNavigation && useNativeTabBar
             val settingsRouteBarVisible = currentRoute is SettingsDestinationRoute && !nativeTabBarOwnsChrome
-            val settingsRouteBarBackdrop = rememberNuvioBackdrop()
+            val settingsRouteBarBackdrop = if (settingsRouteBarVisible && !reducedMotion) rememberNuvioBackdrop() else null
             var settingsRouteBarOverlay by remember { mutableStateOf(0.dp) }
             val settingsRouteBottomOverlay = when {
                 currentRoute !is SettingsDestinationRoute -> 0.dp
@@ -1634,7 +1634,7 @@ internal fun MainAppContent(
                     backStack = navBackStack,
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if (settingsRouteBarVisible) Modifier.nuvioBackdropSource(settingsRouteBarBackdrop) else Modifier)
+                        .then(settingsRouteBarBackdrop?.let { Modifier.nuvioBackdropSource(it) } ?: Modifier)
                         .padding(if (drawsUnderVerticalBar) PaddingValues() else verticalBarPadding),
                     onBack = { navController.popBackStack() },
                     entryDecorators = listOf(

@@ -6,6 +6,7 @@ import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -118,10 +119,11 @@ internal fun FloatingNavigationBar(
     scrollBounceDirection: Float = 0f,
 ) {
     if (items.isEmpty()) return
-    val showGlow = !floatingNavigationGlowSupported || glowEnabled
+    val reducedMotion = LocalReducedMotion.current
+    val showGlow = !reducedMotion && (!floatingNavigationGlowSupported || glowEnabled)
     val glowStrength by animateFloatAsState(
         targetValue = if (showGlow) 1f else 0f,
-        animationSpec = tween(420, easing = NuvioTokens.Motion.standard),
+        animationSpec = if (reducedMotion) snap() else tween(420, easing = NuvioTokens.Motion.standard),
         label = "nav_glow_strength",
     )
     val tokens = MaterialTheme.nuvio
@@ -138,7 +140,7 @@ internal fun FloatingNavigationBar(
     }
     val labelFraction by animateFloatAsState(
         targetValue = scrollState?.labelVisibility ?: 1f,
-        animationSpec = tween(NuvioTokens.Motion.sheetEnterMillis, easing = NuvioTokens.Motion.standard),
+        animationSpec = if (reducedMotion) snap() else tween(NuvioTokens.Motion.sheetEnterMillis, easing = NuvioTokens.Motion.standard),
         label = "jelly_labels",
     )
     val layoutDirection = LocalLayoutDirection.current
@@ -147,10 +149,10 @@ internal fun FloatingNavigationBar(
     val visualSelectedIndex = visualNavIndex(selectedIndex, items.size, isRtl)
     val motion = remember(items.size, isRtl) { JellyMotion(visualSelectedIndex, items.size) }
     val lastScrollBounceTrigger = remember(motion) { mutableIntStateOf(scrollBounceTrigger) }
-    LaunchedEffect(motion, scrollBounceTrigger) {
+    LaunchedEffect(motion, scrollBounceTrigger, reducedMotion) {
         if (scrollBounceTrigger == lastScrollBounceTrigger.intValue) return@LaunchedEffect
         lastScrollBounceTrigger.intValue = scrollBounceTrigger
-        motion.bounce(scrollBounceDirection)
+        if (!reducedMotion) motion.bounce(scrollBounceDirection)
     }
     val glassMode = resolveNavigationGlass(
         style = glassStyle,
@@ -226,8 +228,8 @@ internal fun FloatingNavigationBar(
             motion.snap(visualSelectedIndex)
         }
     }
-    LaunchedEffect(visualSelectedIndex, items.size) {
-        if (JellySelectionSource.lastDragCommit == visualSelectedIndex) {
+    LaunchedEffect(visualSelectedIndex, items.size, reducedMotion) {
+        if (reducedMotion || JellySelectionSource.lastDragCommit == visualSelectedIndex) {
             motion.snap(visualSelectedIndex)
         } else {
             motion.select(visualSelectedIndex)
@@ -300,9 +302,11 @@ internal fun FloatingNavigationBar(
                                     Modifier.matchParentSize()
                                         .drawWithContent {
                                             drawContent()
-                                            val outline = floatingBarShape.createOutline(size, layoutDirection, this)
-                                            clipPath(Path().apply { addOutline(outline) }) {
-                                                drawJellyGlow(motion.frame, accentColor.copy(alpha = accentColor.alpha * glowStrength))
+                                            if (glowStrength > 0f) {
+                                                val outline = floatingBarShape.createOutline(size, layoutDirection, this)
+                                                clipPath(Path().apply { addOutline(outline) }) {
+                                                    drawJellyGlow(motion.frame, accentColor.copy(alpha = accentColor.alpha * glowStrength))
+                                                }
                                             }
                                         },
                                 ) {
