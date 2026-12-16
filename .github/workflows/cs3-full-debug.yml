@@ -1,4 +1,4 @@
-name: CS3 v4.2.3 Android ABI builds
+name: CS3 v4.2.4 Android ABI builds
 on:
   workflow_dispatch:
   push:
@@ -108,7 +108,7 @@ jobs:
           NUVIO_ENHANCED_SIGNING_CERT_SHA256: '0e922cd3b08b5943532c0b99a4e477815bca04b8aeba2c90e29908beccf35dec'
         run: |
           chmod +x gradlew
-          python3 scripts/ci/stable_android_signing.py --version-name 1.0.0-CS3.4.2.3
+          python3 scripts/ci/stable_android_signing.py --version-name 1.0.0-CS3.4.2.4
       - name: Verify standalone APK architecture and report download sizes
         run: |
           python3 - <<'PY'
@@ -131,7 +131,7 @@ jobs:
               if abi in found:
                   raise SystemExit("Duplicate APK for " + abi)
               found.add(abi)
-              target = destination / ("Nuvio-CS3-v4.2.3-" + abi + ".apk")
+              target = destination / ("Nuvio-CS3-v4.2.4-" + abi + ".apk")
               copy2(apk, target)
               print(f"{abi}: {target.stat().st_size / 1024 / 1024:.2f} MiB")
           if found != abis:
@@ -140,29 +140,29 @@ jobs:
       - name: Upload arm64-v8a APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.2.3-arm64-v8a
-          path: abi-apks/Nuvio-CS3-v4.2.3-arm64-v8a.apk
+          name: Nuvio-CS3-v4.2.4-arm64-v8a
+          path: abi-apks/Nuvio-CS3-v4.2.4-arm64-v8a.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload armeabi-v7a APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.2.3-armeabi-v7a
-          path: abi-apks/Nuvio-CS3-v4.2.3-armeabi-v7a.apk
+          name: Nuvio-CS3-v4.2.4-armeabi-v7a
+          path: abi-apks/Nuvio-CS3-v4.2.4-armeabi-v7a.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload x86 APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.2.3-x86
-          path: abi-apks/Nuvio-CS3-v4.2.3-x86.apk
+          name: Nuvio-CS3-v4.2.4-x86
+          path: abi-apks/Nuvio-CS3-v4.2.4-x86.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload x86_64 APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.2.3-x86_64
-          path: abi-apks/Nuvio-CS3-v4.2.3-x86_64.apk
+          name: Nuvio-CS3-v4.2.4-x86_64
+          path: abi-apks/Nuvio-CS3-v4.2.4-x86_64.apk
           if-no-files-found: error
           retention-days: 7
       - name: Remove local runtime properties

@@ -53,15 +53,21 @@ def tool_path(tool):
 
 
 def certificate_digests(output):
-    return [x.lower().replace(":", "") for x in re.findall(
-        r"(?im)^\s*Signer #\d+ certificate SHA-256 digest:\s*([0-9a-f:]+)\s*$", output)]
+    return re.findall(r"(?m)^CERT_SHA256=([0-9a-f]{64})$", output)
+
+
+def verifier_jar(signer):
+    jar = Path(signer).resolve().parent / "lib" / "apksigner.jar"
+    if not jar.is_file():
+        fail("Android SDK apksigner library is missing.")
+    return str(jar)
 
 
 def inspect_signature(signer, apk, env):
-    result = subprocess.run([signer, "verify", "--verbose", "--print-certs", str(apk)], env=env,
-                            text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    digests = certificate_digests(result.stdout)
-    return result, digests
+    source = Path(__file__).resolve().with_name("VerifyApkSigning.java")
+    result = subprocess.run(["java", "--class-path", verifier_jar(signer), str(source), str(apk)],
+                            env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return result, certificate_digests(result.stdout)
 
 
 def signature_matches(result, digests, fingerprint):
@@ -92,6 +98,50 @@ def clean_verification_env(sign_env):
     return {k: v for k, v in sign_env.items() if not k.startswith("NUVIO_ENHANCED_SIGNING_")}
 
 
+def sign_apk(signer, input_path, output_path, sign_env):
+    signed_result = subprocess.run([
+        signer, "sign", "--ks", sign_env["NUVIO_ENHANCED_SIGNING_FILE"],
+        "--ks-type", sign_env["NUVIO_ENHANCED_SIGNING_STORE_TYPE"],
+        "--ks-key-alias", sign_env["NUVIO_ENHANCED_SIGNING_ALIAS"],
+        "--ks-pass", "env:NUVIO_ENHANCED_SIGNING_STORE_PASSWORD",
+        "--key-pass", "env:NUVIO_ENHANCED_SIGNING_KEY_PASSWORD",
+        "--v4-signing-enabled", "false", "--out", str(output_path), str(input_path),
+    ], env=sign_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if signed_result.returncode or not output_path.is_file():
+        fail(f"Explicit persistent APK signing failed (exit={signed_result.returncode})")
+
+
+def run_signing_probe(signer, fingerprint, sign_env, directory):
+    """Real SDK signing + certificate verification before building the expensive app."""
+    env = clean_verification_env(sign_env)
+    sdk = Path(os.environ.get("ANDROID_HOME") or os.environ["ANDROID_SDK_ROOT"])
+    platforms = [p for p in (sdk / "platforms").glob("android-*/android.jar")
+                 if re.fullmatch(r"android-\d+", p.parent.name)]
+    if not platforms:
+        fail("Android SDK platform android.jar is missing.")
+    platform = max(platforms, key=lambda p: int(p.parent.name.split("-")[1]))
+    manifest = Path(directory) / "AndroidManifest.xml"
+    unsigned = Path(directory) / "probe-unsigned.apk"
+    signed = Path(directory) / "probe-signed.apk"
+    manifest.write_text(
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
+        'package="com.nuvio.signingprobe" android:versionCode="1" android:versionName="1">'
+        '<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="28"/>'
+        '<application android:label="Signing probe"/></manifest>', encoding="utf-8")
+    linked = subprocess.run([tool_path("aapt2"), "link", "-I", str(platform),
+                             "--manifest", str(manifest), "-o", str(unsigned)],
+                            env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if linked.returncode or not unsigned.is_file():
+        report_verification_failure(linked, [], "signing probe aapt2 link")
+        fail("Could not create signing probe APK.")
+    sign_apk(signer, unsigned, signed, sign_env)
+    result, digests = inspect_signature(signer, signed, env)
+    if not signature_matches(result, digests, fingerprint):
+        report_verification_failure(result, digests, "signing probe")
+        fail("Real SDK signing probe failed before Gradle build.")
+    print("Real SDK signing probe passed with pinned certificate: " + fingerprint, flush=True)
+
+
 def verify_and_finalize_apks(fingerprint, version_code, sign_env):
     env = clean_verification_env(sign_env)
     output = Path("androidApp/build/outputs/apk/full/debug")
@@ -114,17 +164,7 @@ def verify_and_finalize_apks(fingerprint, version_code, sign_env):
                     env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 if aligned_result.returncode:
                     fail("APK alignment failed for " + apk.name)
-                signed_result = subprocess.run([
-                    signer, "sign", "--ks", sign_env["NUVIO_ENHANCED_SIGNING_FILE"],
-                    "--ks-type", sign_env["NUVIO_ENHANCED_SIGNING_STORE_TYPE"],
-                    "--ks-key-alias", sign_env["NUVIO_ENHANCED_SIGNING_ALIAS"],
-                    "--ks-pass", "env:NUVIO_ENHANCED_SIGNING_STORE_PASSWORD",
-                    "--key-pass", "env:NUVIO_ENHANCED_SIGNING_KEY_PASSWORD",
-                    "--v4-signing-enabled", "false", "--out", str(signed), str(aligned),
-                ], env=sign_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-                if signed_result.returncode or not signed.is_file():
-                    # Never print signing subprocess output: it may include sensitive paths.
-                    fail(f"Explicit persistent APK signing failed for {apk.name} (exit={signed_result.returncode})")
+                sign_apk(signer, aligned, signed, sign_env)
                 result, digests = inspect_signature(signer, signed, env)
                 if not signature_matches(result, digests, fingerprint):
                     report_verification_failure(result, digests, apk.name)
@@ -169,6 +209,8 @@ def main():
             report_verification_failure(signer_version, [], "apksigner version")
             fail("Android SDK apksigner cannot run.")
         print("Android SDK apksigner version: " + signer_version.stdout.strip(), flush=True)
+        print("Android SDK build tools: " + Path(signer).parent.name, flush=True)
+        run_signing_probe(signer, fingerprint, env, directory)
         if args.check:
             return
         try:

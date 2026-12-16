@@ -10,13 +10,13 @@ import stable_android_signing as signing
 
 
 class SigningVerificationTest(unittest.TestCase):
-    def test_digest_parser_accepts_plain_and_colon_separated_but_not_lineage(self):
+    def test_digest_parser_accepts_only_machine_readable_certificate(self):
         fingerprint = "ab" * 32
-        text = "Signer #1 certificate SHA-256 digest: " + fingerprint + "\n"
-        text += "Signer #1 certificate lineage SHA-256 digest: " + "cd" * 32 + "\n"
+        text = "CERT_SHA256=" + fingerprint + "\n"
+        text += "V2 Signer: certificate SHA-256 digest: " + "cd" * 32 + "\n"
+        text += "CERT_SHA256=short\n"
         self.assertEqual(signing.certificate_digests(text), [fingerprint])
-        colon = ":".join(["AB"] * 32)
-        self.assertEqual(signing.certificate_digests("Signer #1 certificate SHA-256 digest: " + colon), [fingerprint])
+        self.assertEqual(signing.certificate_digests("CERT_SHA256=" + fingerprint + "junk"), [])
 
     def test_requires_success_and_exactly_one_pinned_signer(self):
         pin = "ab" * 32
@@ -52,10 +52,10 @@ class SigningVerificationTest(unittest.TestCase):
                     def fake_run(args, **kwargs):
                         if args[:2] == ["aapt", "dump"]:
                             return subprocess.CompletedProcess(args, 0, "package: name='com.nuviodebug.com' versionCode='1001'\n", "")
-                        if args[:2] == ["apksigner", "verify"]:
+                        if args[:2] == ["java", "--class-path"]:
                             self.assertNotIn("NUVIO_ENHANCED_SIGNING_KEY_PASSWORD", kwargs["env"])
                             digest = final_pin if Path(args[-1]).name == "signed.apk" else "ef" * 32
-                            return subprocess.CompletedProcess(args, 0, "Signer #1 certificate SHA-256 digest: " + digest, "")
+                            return subprocess.CompletedProcess(args, 0, "CERT_SHA256=" + digest, "")
                         if args[0] == "zipalign":
                             Path(args[-1]).write_bytes(b"aligned")
                         elif args[:2] == ["apksigner", "sign"]:
@@ -66,6 +66,7 @@ class SigningVerificationTest(unittest.TestCase):
                         return subprocess.CompletedProcess(args, 0, b"", b"")
 
                     with patch.object(signing, "tool_path", side_effect=lambda tool: tool), \
+                        patch.object(signing, "verifier_jar", return_value="fake.jar"), \
                         patch.object(signing.subprocess, "run", side_effect=fake_run), contextlib.redirect_stdout(io.StringIO()):
                         if final_pin == pin:
                             signing.verify_and_finalize_apks(pin, 1001, env)
