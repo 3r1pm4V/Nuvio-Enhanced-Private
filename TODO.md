@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-v4.2` | `d23a968e8354cfdb9d8d3bf527775047de2ea241` (4.2.1) | [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637): success |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `424a54d33870095c4e57339663aed0b9a39a94c4` (0.1) | [49812325707](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49812325707): đang chạy; bước test CS3 đang chạy, MSI chưa tạo |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `aaef2a6564823c4d68303a661a142be0a155e908` (0.1 CI fix) | [49813170881](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49813170881): queued; MSI chưa tạo |
 
 ### Tải APK hiện tại — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
@@ -71,7 +71,9 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [x] HTTPS catalog hỗ trợ redirect link rút gọn, giải relative URL theo final URL, giới hạn payload 4 MiB/list và 32 plugin lists; chỉ metadata, không tải/execute DEX.
 - [x] CI `.github/workflows/enhanced-desktop-windows.yml`: Windows 2022, Git LFS libmpv, JDK 25, WebView2 SDK, desktopTest filter, packageReleaseMsi.
 - [x] Run 49812325707 đã hoàn tất checkout, LFS, Java, Gradle, WebView2 SDK.
-- [ ] Theo dõi test CS3 và package MSI; sửa lỗi build cụ thể nếu có. Sau success lấy artifact thật, không nói có MSI khi chưa có.
+- [x] Run 49812325707 thất bại ở :composeApp:generateRuntimeConfigs do local.properties không tồn tại (Gradle validation); test CS3 chưa thực thi, MSI bị skip.
+- [x] Sửa workflow: tạo local.properties rỗng trước test nếu chưa tồn tại; push commit aaef2a6564823c4d68303a661a142be0a155e908, run mới 49813170881 queued. Không thêm credentials.
+- [ ] Theo dõi test CS3 và package MSI ở run mới; sửa lỗi build cụ thể nếu có. Sau success lấy artifact thật, không nói có MSI khi chưa có.
 - [ ] Chưa tách package name/Windows MSI upgrade UUID/data dir khỏi bản chính thức. Không cài MSI nền cạnh bản gốc khi chưa sao lưu. Tách identity trước khi phát hành thử nghiệm rộng.
 - [ ] Backend Desktop mới chưa cấu hình; workflow nhận `NUVIO_SUPABASE_URL` / `NUVIO_SUPABASE_ANON_KEY` do chủ repo cung cấp nếu có quyền. Không chuyển secret Android tự động. Login chưa kiểm chứng.
 
@@ -108,5 +110,6 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 
 ## 5. Nhật ký
 - 16/12/2026: Android 4.2.1 push commit d23a968e; Actions 49810256637 success; ARM64 artifact 17006894208; chờ test seek/auto-next/login trên thiết bị.
-- 16/12/2026: Desktop fork + quyền push; commit 424a54d3; Actions 49812325707 in progress (test catalog); chờ MSI.
+- 16/12/2026: Desktop fork + quyền push; commit 424a54d3; Actions 49812325707 failed trước test catalog vì local.properties thiếu.
+- 16/12/2026: Desktop CI fix aaef2a65, run mới 49813170881 queued; chờ kiểm thử và MSI.
 - 16/12/2026: Tạo TODO trung tâm để giữ bối cảnh qua compact; cập nhật theo thực tế từ GitHub, không chứa bí mật.
