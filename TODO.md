@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-v4.2` | `d23a968e8354cfdb9d8d3bf527775047de2ea241` (4.2.1) | [49810256637](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637): success |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `95aa3db3aead418ba1e2f7d156f7e47ed43e63ea` (0.2 catalog UI) | [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534): đang chạy; v0.1 test catalog + MSI đã success |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` |  `376ecc33f2d2204c1ca60dc52570925869e3ad8a` (0.3 JVM lab) | [49817879771](undefined): pending; v0.2 [49816421534](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49816421534) test catalog success, đang package MSI |
 
 ### Tải APK hiện tại — CS3 v4.2.1
 - ARM64 (điện thoại Android hiện đại): [artifact 17006894208](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49810256637/artifacts/17006894208), ZIP 84,677,803 bytes (~80.76 MiB), còn hạn tới 23/12/2026 20:51 giờ Việt Nam.
@@ -92,17 +92,23 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - [x] Viết mã Settings > Plugins > CloudStream (CS3): nhập URL, trạng thái tải/HTTP error, tên/logo/author/version/status/hash, filter, xem thêm, xóa, refresh. Lưu riêng account/profile; lưu snapshot JSON atomically. Check metadata khi mở trang nếu đã 24h; không có auto-download/background updater.
 - [x] CS3 catalog riêng, không sửa runtime QuickJS. Cần kiểm thử giao diện/runtime để xác nhận không ảnh hưởng.
 - [x] UI ghi rõ metadata-only, DEX không chạy Desktop, không nút cài/execute.
-- [x] Thêm test persist/reload, dedup redirect aliases, version changes, refresh fail giữ snapshot, auto-refresh preference, không đè cache hỏng. Test chưa chạy xong; CI run 49816421534.
+- [x] Thêm test persist/reload, dedup redirect aliases, version changes, refresh fail giữ snapshot, auto-refresh preference, không đè cache hỏng. Test catalog đã success; CI run 49816421534 đang package MSI.
 - [ ] Kiểm thử thực tế giao diện với repo công khai được phép; cancel/profile switch, lỗi HTTP, offline, theme, long list và cài song song Windows. Sau khi CI thành công lấy artifact MSI v0.2 thật; không gọi v0.2 là runtime CS3.
 
-### 0.3 — nghiên cứu runtime
-- [ ] Nghiên cứu API host CloudStream, chọn provider hợp pháp có source và giấy phép phù hợp, chạy test JVM/source-based độc lập.
+### 0.3 — JVM runtime lab (đã push)
+- [x] Adapter interface Kotlin JVM, registry tĩnh provider biên dịch cùng ứng dụng; không chạy .cs3/DEX/JAR tải từ repo.
+- [x] Lab Settings > Plugins > CloudStream (CS3) > JVM runtime lab: search fixture, load metadata, hiển thị 3 tập, resolve descriptor theo ID gốc; fixture offline domain .invalid, không phát video.
+- [x] Runtime IO dispatcher, giới hạn 2 thao tác, timeout hợp tác 10s, truyền cancellation, validate provider/episode, chỉ descriptor HTTPS không userinfo. Không phải sandbox/SSRF filter.
+- [x] Viết unit test mapping tập đảo thứ tự, provider không đăng ký, episode sai, timeout/cancellation, URL không hợp lệ. Chờ CI thực thi.
+- [x] Version 0.3.0 / code 46, MSI identity giữ từ v0.2; workflow chạy tuần tự để không huỷ build v0.2.
+- [ ] CI test + MSI v0.3, kiểm thử lab và upgrade Windows thực tế.
+- [ ] Chọn provider hợp pháp có source, xác minh giấy phép và port sang adapter JVM (chưa tương thích SDK CloudStream gốc); kiểm thử bên ngoài fixture.
 - [ ] Đánh giá ranh giới Android Context, resource, WebView/JS/extractor, network/coroutines. Không tái dùng Android PathClassLoader/AAR trên JVM desktop một cách trực tiếp.
 - [ ] So phương án source-based adapter JVM và JavaScript port được cấp phép. Quyết định dựa trên PoC, benchmark, độ tương thích và quyền phân phối.
 - [ ] Sandbox/permission model, kiểm tra hash/version, explicit trust, tránh chạy tùy tiện mã từ repository; không tự động execute code chưa tin cậy.
 - [ ] Chỉ công bố provider được kiểm thử; phần không hỗ trợ phải báo lý do.
 
-### 0.4 — tìm kiếm & phát
+### 0.4 — tìm kiếm & phát (sau khi xác minh lab và chọn provider được phép)
 - [ ] Search provider đồng thời có timeout/cancel, merge kết quả, danh sách tập chính xác, preserve opaque IDs.
 - [ ] Tích hợp libmpv headers/subtitles, seek/EOF error guard riêng Windows bridge; không sao chép nguyên Android engine.
 - [ ] Runtime playback test với nguồn được phép và test file local.
@@ -127,3 +133,5 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 - 16/12/2026: Desktop fork + quyền push; commit 424a54d3; Actions 49812325707 failed trước test catalog vì local.properties thiếu.
 - 16/12/2026: Desktop CI fix aaef2a65, run 49813170881 success; MSI artifact 17007971385; chưa kiểm thử cài đặt.
 - 16/12/2026: Tạo TODO trung tâm để giữ bối cảnh qua compact; cập nhật theo thực tế từ GitHub, không chứa bí mật.
+
+- 16/12/2026: Desktop v0.3 commit 376ecc33f2d2204c1ca60dc52570925869e3ad8a, push thành công; xác minh 7 file trên commit. CI 49817879771 pending. v0.2 test catalog success, packaging chưa hoàn tất.
