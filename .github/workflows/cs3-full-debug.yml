@@ -108,7 +108,9 @@ jobs:
       - name: Test Android memory and GPU policy
         run: |
           chmod +x gradlew
-          ./gradlew :composeApp:testAndroidHostTest --tests 'com.nuvio.app.core.performance.DevicePerformancePolicyTest' -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --no-configuration-cache --stacktrace
+          # Compile the actual policy and its tests in an isolated JVM project.
+          # The existing Android host-test suite has unrelated stale test sources.
+          ./gradlew -p scripts/ci/performance-policy test --no-configuration-cache --stacktrace
       - name: Build and verify persistently signed APKs
         env:
           NUVIO_ENHANCED_SIGNING_BUNDLE: ${{ secrets.NUVIO_ENHANCED_SIGNING_BUNDLE }}
