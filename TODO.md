@@ -10,7 +10,23 @@
 - Không commit local.properties, token, mật khẩu, khóa ký APK, Supabase service-role/management key. Chỉ dùng backend/client key được chủ sở hữu cấp quyền. Giữ GPL-3.0 và notices, chỉ tích hợp provider có quyền sử dụng/phân phối.
 - File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
 
-## 1. Snapshot hiện tại / nơi tiếp tục
+
+## Snapshot mới nhất — 17/12/2026 — Gói nâng cấp 4.4.0 / 0.9.0
+
+| Nền tảng | Commit HEAD đã push | GitHub Actions | Artifact |
+| --- | --- | --- | --- |
+| Android 4.4.0 | `2b15375e516f151a27a003d91bc48c82ddd32b6c` | [49993163092](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092) — in progress | Chờ CI |
+| Windows 0.9.0 | `cf03cd0ee91837ab4f1cc655a51f856360847601` | [49993395053](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49993395053) — in progress | Chờ CI |
+
+- [x] Android: Settings → Advanced → Device performance, Auto/Lite/Balanced/Performance (lưu SharedPreferences, hiệu lực sau khởi động lại process); RAM ≤4 GiB hoặc low-RAM bắt buộc Lite, Auto 4–6 GiB Balanced, >6 GiB Performance; RAM không xác định giữ mặc định Performance. Coil memory cap Lite 64 MiB/12%, Balanced 96 MiB/16%; disk cache 180 MiB cho Lite/Balanced; giới hạn mpv 32/48/64 MiB mỗi chiều (API cũ giữ giới hạn), Ash Swarm 2500/8000/26000 hạt theo profile/API, blur realtime chỉ Performance/API 31+. Giữ toàn bộ CS3 DEX, signing, applicationId, backend; đã thêm test policy, chờ CI.
+- [x] Windows: cache tìm kiếm catalog trong RAM 48 mục/30 giây, cache chỉ kết quả có dữ liệu, không cache link phát; UI retry tải chi tiết, mô tả title, và tìm title thay thế từ provider đang bật khi resolve thất bại. So khớp duy nhất title/year/type, season+episode rõ ràng (không inferred); người dùng xác nhận provider trước khi resolve. Không đổi extractor, không hỗ trợ embed-only hay vượt kiểm soát truy cập; test LRU/TTL và so khớp thay thế.
+- [ ] CI 4.4.0 và 0.9.0: xác thực test, signing, build, artifact; cập nhật run/artifact size/SHA khi hoàn tất.
+- [ ] Test thực tế ROG 7 (Auto Performance), Mi Pad 4 (Auto Lite), Windows: Big Buck Bunny và nội dung có quyền phát. Đo startup, RAM, scroll, seek; kiểm tra cài đè, CS3 DEX và login/sync.
+- [ ] Chưa hoàn tất: ghi hai chiều lịch sử CS3 Windows → Android cần liên kết định danh gốc và cập nhật native progress dựa trên timestamp thật, tránh ghi đè tập hoặc tiến trình cũ. Giữ sync hiển thị hiện tại; không tự bật upload từ Windows.
+- [ ] Chưa xác nhận KKPhim/NguonC playback thật; chưa port OPhim/Phim Đỉnh Cao/Siêu Tầm Phim. Không có thêm dữ liệu về quyền nội dung/API. Không tuyên bố giảm kích thước APK, RAM hoặc độ trễ khi chưa đo.
+- Bản CI thành công gần nhất: [Android 4.3.10 ARM64](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49987012006/artifacts/17085926221), [Windows 0.8.8](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49985895211/artifacts/17085915190).
+
+## 1. Snapshot lịch sử / nơi tiếp tục
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-size-optimization` | `748bb1b5f6c99ffb7762cbc2ee27efbf6c6458eb` (4.3.3 realtime watch sync) | [49946551958](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49946551958): success; [ARM64 APK ZIP](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49946551958/artifacts/17067902144). Chưa test realtime thiết bị. |
