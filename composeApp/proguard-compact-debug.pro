@@ -24,7 +24,8 @@
 
 # Kotlin serializers, persisted DTOs, native entrypoints and other project
 # reflection rules are supplied by proguard-rules.pro and the library AARs.
-# Resource shrinking is deliberately disabled until device tests are complete.
+# Resource shrinking is enabled alongside compactDebugApk while preserving
+# dynamic CS3 DEX keep rules above.
 
 # Android lacks these desktop-only JavaBeans and Dynalink classes. R8 reports
 # references in optional Jackson Java7Support and Rhino desktop optimizer/
