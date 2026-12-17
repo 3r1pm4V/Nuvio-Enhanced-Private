@@ -11,6 +11,13 @@
 - File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
 
 
+## Windows 1.0.0 preparation — 18/12/2026
+- [x] User confirms Android 4.6.0 stable; focus on Windows. User requests preparation before testing 0.9.0 in the morning.
+- [x] Separate draft branch [feature/desktop-1.0.0-prep](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/tree/feature/desktop-1.0.0-prep) at `056ee43200289208acf22f1b6df578c0a5342016`, based on `cf03cd0ee91837ab4f1cc655a51f856360847601`. Original 0.9.0 branch and MSI remain unchanged. No MSI build triggered by this push; CI compile/regression tests not executed yet.
+- [x] Code: display-only remote CS3 dedup by provider/title/type/explicit episode/exact public poster; newer timestamp including completion wins, no storage deletion; manual search retry bypasses catalog cache; retry history candidate lookup and better dialog contrast. New regression tests. Native ported local vs remote IDs and reverse upload remain unresolved.
+- [ ] Test 0.9.0 first: install/account/private sync + title/poster/source; KKPhim/NguonC exact episode, direct playback, seek, pause, next, resume Android position and restart; UI responsiveness and RAM/CPU. Record failures, then integrate fixes with the draft before one MSI build. Keep Windows private history read-only until confirmed identity and progress conflict checks. No new providers, backend/signing changes, or Android changes.
+- [ ] After test, complete remaining 1.0.0 scope, verify CI MSI and runtime. [Prep notes](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/blob/feature/desktop-1.0.0-prep/docs/desktop-1.0.0-prep.md).
+ 
 ## Snapshot Android 4.6.0 — 17/12/2026
 - [x] User runtime feedback: Continue Watching card merging works correctly.
 - [x] User confirmed plugin sync works after rerunning the initially failed SQL migration; missing Restore was a backend setup issue, not a confirmed app bug. No 4.6.1 fix required for that issue.
