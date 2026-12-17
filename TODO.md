@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-size-optimization` | `748bb1b5f6c99ffb7762cbc2ee27efbf6c6458eb` (4.3.3 realtime watch sync) | [49946551958](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49946551958): success; [ARM64 APK ZIP](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49946551958/artifacts/17067902144). Chưa test realtime thiết bị. |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `51043e98cef53e24194dc252dc57df009aeba19f` (0.7 watcher CI fix; code b9310a04) | [v0.7 MSI build 49948258818](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948258818): success (backend missing); [watcher 49948414274](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948414274); [v0.6 MSI](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49946543394/artifacts/17067554854) CI success. |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `51043e98cef53e24194dc252dc57df009aeba19f` (0.7 watcher CI fix; code b9310a04) | [v0.7 MSI build 49948258818](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948258818): success (rebuild backend configured); [watcher 49948414274](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948414274); [v0.6 MSI](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49946543394/artifacts/17067554854) CI success. |
 
 ### Tải APK hiện tại — CS3 v4.2.4 (ký cố định, CI success)
 - ARM64: [17011719346](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17011719346), ZIP 84677898 bytes.
@@ -93,6 +93,8 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 ## 3. Desktop Windows x64: trạng thái & kế hoạch
 
 ### P0 — Windows 0.6/0.7: đăng nhập và backend (17/12/2026)
+- [x] Rebuild run 49948258818 job 153978644870 SUCCESS; log xác nhận authorized public client configuration present, không còn warning thiếu backend/lỗi Base64. Test CS3/JVM, package và verify MSI đều pass. Artifact mới [17071523324](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948258818/artifacts/17071523324), ZIP 213341533 bytes, không dùng artifact cũ thiếu backend 17068202881. Chưa xác nhận login/sync trên máy người dùng.
+
 - [x] Chủ repo báo đã sửa Base64 secret; GitHub chấp nhận rerun job cũ 153965995140, run 49948258818 attempt mới job 153978644870 queued. Chờ xác minh bước backend, đóng gói MSI và thử đăng nhập thực tế.
 
 - [x] Rebuild run 49948258818 job 153965995140 thất bại ở bước Prepare authorized Supabase client configuration: `NUVIO_LOCAL_PROPERTIES_BASE64 is not valid UTF-8 Base64.` Test CS3/JVM trước đó pass, package MSI bị skip. Secret đã được nhận nhưng định dạng sai; chưa xác minh nội dung thực tế. Hướng dẫn chủ repo Base64 encode file properties qua PowerShell Set-Clipboard rồi cập nhật secret, chờ xác nhận trước khi rerun. Không lưu giá trị secret.
