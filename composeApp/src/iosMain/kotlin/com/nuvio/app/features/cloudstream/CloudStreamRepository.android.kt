@@ -16,6 +16,7 @@ actual object CloudStreamRepository {
     actual fun refreshAll() = Unit
     actual fun removeRepository(manifestUrl: String) = Unit
     actual suspend fun installPlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
+    actual suspend fun installApprovedPlugin(pluginId: String, expectedVersion: Int, expectedHash: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
     actual suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
     actual suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult =
         CloudStreamBulkInstallResult(
@@ -31,6 +32,7 @@ actual object CloudStreamRepository {
             ),
         )
     actual fun setPluginEnabled(pluginId: String, enabled: Boolean) = Unit
+    actual fun setApprovedPluginEnabled(pluginId: String, enabled: Boolean, expectedVersion: Int, expectedHash: String) = Unit
     actual fun removePlugin(pluginId: String) = Unit
     actual suspend fun getMainPage(providerId: String, page: Int) = Result.failure<List<Pair<String, List<CloudStreamSearchItem>>>>(UnsupportedOperationException())
     actual suspend fun search(query: String, providerId: String?) = emptyList<Result<List<CloudStreamSearchItem>>>()

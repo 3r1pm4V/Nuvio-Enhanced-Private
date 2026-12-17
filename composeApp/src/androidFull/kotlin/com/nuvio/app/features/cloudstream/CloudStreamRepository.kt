@@ -109,9 +109,12 @@ actual object CloudStreamRepository {
             return AddCloudStreamRepositoryResult.Error("CloudStream repository is already added")
         }
 
+        val generation = profileGeneration
         return runCatching { fetchRepository(manifestUrl) }
             .fold(
                 onSuccess = { (repository, plugins) ->
+                    currentCoroutineContext().ensureActive()
+                    if (generation != profileGeneration) return AddCloudStreamRepositoryResult.Error("Profile changed")
                     _uiState.update { current ->
                         current.copy(
                             repositories = current.repositories + CloudStreamRepositoryItem(repository),
@@ -216,6 +219,8 @@ actual object CloudStreamRepository {
     }
 
     actual suspend fun installPlugin(pluginId: String): CloudStreamInstallResult = installOrUpdate(pluginId)
+    actual suspend fun installApprovedPlugin(pluginId: String, expectedVersion: Int, expectedHash: String): CloudStreamInstallResult =
+        installOrUpdate(pluginId, expectedVersion = expectedVersion, expectedHash = expectedHash)
 
     actual suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult = installOrUpdate(pluginId)
 
@@ -309,12 +314,17 @@ actual object CloudStreamRepository {
         )
     }
 
-    actual fun setPluginEnabled(pluginId: String, enabled: Boolean) {
+    actual fun setPluginEnabled(pluginId: String, enabled: Boolean) = setPluginEnabledChecked(pluginId, enabled, null, null)
+    actual fun setApprovedPluginEnabled(pluginId: String, enabled: Boolean, expectedVersion: Int, expectedHash: String) =
+        setPluginEnabledChecked(pluginId, enabled, expectedVersion, expectedHash)
+    private fun setPluginEnabledChecked(pluginId: String, enabled: Boolean, expectedVersion: Int?, expectedHash: String?) {
         initialize()
         _uiState.update { current ->
             var changed = false
             val plugins = current.plugins.map { item ->
                 if (item.metadata.id.value != pluginId) return@map item
+                if (expectedVersion != null && item.metadata.version != expectedVersion ||
+                    expectedHash != null && item.metadata.fileHash?.wireValue != expectedHash) return@map item
                 val nextEnabled = enabled && item.isInstalled && item.verified && item.metadata.fileHash != null && item.installedVersion == item.metadata.version && item.compatibility.isRunnable &&
                     item.metadata.status.canInstall
                 changed = item.enabled != nextEnabled
@@ -382,16 +392,16 @@ actual object CloudStreamRepository {
     actual suspend fun loadLinks(providerId: String, data: String): Result<List<CloudStreamPlaybackSource>> =
         providerResult(providerId) { loadLinks(data) }
 
-    private suspend fun installOrUpdate(pluginId: String, requireUpgrade: Boolean = false): CloudStreamInstallResult {
+    private suspend fun installOrUpdate(pluginId: String, requireUpgrade: Boolean = false, expectedVersion: Int? = null, expectedHash: String? = null): CloudStreamInstallResult {
         initialize()
         val generation = profileGeneration
         return installMutex.withLock {
             if (generation != profileGeneration) return@withLock CloudStreamInstallResult.Error("Profile changed")
-            installOrUpdateLocked(pluginId, requireUpgrade)
+            installOrUpdateLocked(pluginId, requireUpgrade, expectedVersion, expectedHash)
         }
     }
 
-    private suspend fun installOrUpdateLocked(pluginId: String, requireUpgrade: Boolean): CloudStreamInstallResult {
+    private suspend fun installOrUpdateLocked(pluginId: String, requireUpgrade: Boolean, expectedVersion: Int? = null, expectedHash: String? = null): CloudStreamInstallResult {
         initialize()
         val generation = profileGeneration
         if (!_uiState.value.securityWarningAccepted) {
@@ -399,6 +409,9 @@ actual object CloudStreamRepository {
         }
         val item = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
             ?: return CloudStreamInstallResult.Error("CloudStream plugin was not found")
+        if (expectedVersion != null && item.metadata.version != expectedVersion ||
+            expectedHash != null && item.metadata.fileHash?.wireValue != expectedHash)
+            return CloudStreamInstallResult.Error("Approved plugin version or hash changed")
         if (requireUpgrade && !_uiState.value.autoDownloadUpdates) return CloudStreamInstallResult.Error("Automatic download disabled")
         if (requireUpgrade && !item.hasUpdate) return CloudStreamInstallResult.Error("No newer version")
         if (!item.metadata.status.canInstall) {

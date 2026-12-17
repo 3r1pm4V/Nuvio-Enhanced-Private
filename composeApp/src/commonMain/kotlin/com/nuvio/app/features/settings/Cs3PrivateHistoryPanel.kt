@@ -3,6 +3,13 @@ package com.nuvio.app.features.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import com.nuvio.app.features.cloudstream.Cs3PluginConfigSync
+import com.nuvio.app.features.cloudstream.Cs3PluginConfigRemote
+import com.nuvio.app.features.cloudstream.CloudStreamPlatformRuntime
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
@@ -97,8 +104,54 @@ internal fun Cs3PrivateHistoryPanel(profileId: Int?, enabled: Boolean, upload: B
                 }
                 if (configStatus.isNotEmpty()) Text(configStatus, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Text(if (sync.scopeKey != null && sync.scopeKey != configScope) "Not connected" else sync.status, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
+                if (upload && connected && configScope != null && CloudStreamPlatformRuntime.supportsAndroidDex) {
+                    Cs3PluginConfigPanel(configScope)
+                }
                 if (!upload) Text("Windows displays CS3 history from Android. Playback requires a compatible provider.", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+@Composable
+private fun Cs3PluginConfigPanel(scopeKey: String) {
+    val state by Cs3PluginConfigSync.state.collectAsState()
+    val current = state.takeIf { it.scope == scopeKey }
+    var showPublish by remember(scopeKey) { mutableStateOf(false) }
+    var review by remember(scopeKey) { mutableStateOf<Cs3PluginConfigRemote?>(null) }
+    Text("CS3 plugin configuration", style = MaterialTheme.typography.titleMedium)
+    Text("Publish from your main device once. Review and restore on another device; no packages are uploaded. Existing local plugins are not removed.", style = MaterialTheme.typography.bodySmall)
+    Text(current?.status ?: "Waiting for private sync…", style = MaterialTheme.typography.bodyMedium)
+    current?.remote?.let { cloud ->
+        Text("Cloud revision ${cloud.revision}: ${cloud.payload.repositories.size} repositories, ${cloud.payload.plugins.size} plugins.",
+            style = MaterialTheme.typography.bodySmall)
+    }
+    TextButton(enabled = current?.ready == true && !current.busy, onClick = { showPublish = true }) { Text("Publish this device's configuration") }
+    TextButton(enabled = current?.ready == true && current.remote != null && !current.busy, onClick = { review = current?.remote }) { Text("Review & restore cloud plugins") }
+    if (showPublish) AlertDialog(
+        onDismissRequest = { showPublish = false },
+        title = { Text("Publish this device?") },
+        text = { Text("This replaces the cloud configuration with this device's eligible HTTPS repositories and installed verified plugins. Use your main device; unsupported or unverified packages are excluded. Watch history and installed plugins on other devices are not deleted.") },
+        confirmButton = { TextButton(onClick = { showPublish = false; Cs3PluginConfigSync.requestPublish(scopeKey) }) { Text("Publish") } },
+        dismissButton = { TextButton(onClick = { showPublish = false }) { Text("Cancel") } },
+    )
+    review?.let { snapshot ->
+        AlertDialog(
+            onDismissRequest = { review = null },
+            title = { Text("Approve plugin restore") },
+            text = {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("CS3 plugins contain third-party code and run with app privileges. Approve only repositories and exact package versions you trust. SHA-256 checks integrity, not authorship. Accept the plugin security warning in Plugins first.")
+                    snapshot.payload.repositories.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    snapshot.payload.plugins.forEach { plugin ->
+                        Text("${plugin.internalName} · v${plugin.version} · ${if (plugin.enabled) "enabled" else "disabled"}\n${plugin.repository}\n${plugin.hash}",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Downloads start automatically after approval. A changed cloud snapshot requires review again; existing local packages are not deleted.")
+                }
+            },
+            confirmButton = { TextButton(onClick = { review = null; Cs3PluginConfigSync.requestRestore(scopeKey, snapshot) }) { Text("Approve & restore") } },
+            dismissButton = { TextButton(onClick = { review = null }) { Text("Cancel") } },
+        )
     }
 }

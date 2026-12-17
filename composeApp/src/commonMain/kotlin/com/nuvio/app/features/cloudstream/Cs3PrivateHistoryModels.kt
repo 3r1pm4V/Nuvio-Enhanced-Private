@@ -113,6 +113,7 @@ internal fun mergeCs3HistoryItems(
     localPlayable: Boolean,
     scope: String? = null,
     localLastWatched: ((ContinueWatchingItem) -> Long?)? = null,
+    localHistory: ((ContinueWatchingItem) -> Cs3HistoryRow?)? = null,
 ): List<ContinueWatchingItem> {
     val latest = rows.filter { it.valid() }.groupBy { it.title_key }.mapValues { (_, group) ->
         group.maxWith(compareBy<Cs3HistoryRow> { it.last_watched }.thenBy { it.episode_key })
@@ -128,5 +129,30 @@ internal fun mergeCs3HistoryItems(
     }
     val extra = latest.values.filter { it.title_key !in represented && !it.completed }
         .sortedByDescending { it.last_watched }.map { it.displayItem() }
-    return extra + result
+    val projected = extra + result
+    // Legacy device-salted IDs can represent the same title/episode. Collapse only
+    // corroborated metadata duplicates in the UI; nothing is deleted or rewritten.
+    val byDisplay = latest.values.associateBy { "cs3history:" + it.episode_key }
+    val groups = linkedMapOf<Cs3LegacyCardKey, Pair<Int, Cs3HistoryRow>>()
+    val suppressed = mutableSetOf<Int>()
+    projected.forEachIndexed { index, item ->
+        val row = (if (Cs3HistoryIdentity.isDisplay(item.parentMetaId)) byDisplay[item.videoId] else localHistory?.invoke(item))
+            ?.takeIf { it.valid() } ?: return@forEachIndexed
+        val key = cs3LegacyCardKey(row.provider, row.title, row.content_type, row.season, row.episode, row.poster)
+            ?: return@forEachIndexed
+        val previous = groups[key]
+        if (previous == null) groups[key] = index to row
+        else {
+            val priorIndex = previous.first
+            val preferNew = row.last_watched > previous.second.last_watched ||
+                (row.last_watched == previous.second.last_watched &&
+                    !Cs3HistoryIdentity.isDisplay(item.parentMetaId) &&
+                    Cs3HistoryIdentity.isDisplay(projected[priorIndex].parentMetaId))
+            if (preferNew) {
+                suppressed.add(priorIndex)
+                groups[key] = index to row
+            } else suppressed.add(index)
+        }
+    }
+    return projected.filterIndexed { index, _ -> index !in suppressed }
 }

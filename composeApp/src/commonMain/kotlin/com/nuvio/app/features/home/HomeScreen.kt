@@ -591,6 +591,10 @@ fun HomeScreen(
             scope = privateCs3History.scopeKey, localLastWatched = { item ->
                 if (com.nuvio.app.features.cloudstream.CloudStreamSessionRoutes.isAvailable(item.videoId))
                     WatchProgressRepository.progressForVideo(item.videoId, item.parentMetaId)?.lastUpdatedEpochMs else null
+            }, localHistory = { item ->
+                WatchProgressRepository.progressForVideo(item.videoId, item.parentMetaId)
+                    ?.takeIf { it.videoId == item.videoId && it.parentMetaId == item.parentMetaId }
+                    ?.let { com.nuvio.app.features.cloudstream.Cs3HistoryRow.from(it, privateCs3History.scopeKey) }
             })
     }
     val safeCs3Click: (ContinueWatchingItem) -> Unit = { item ->

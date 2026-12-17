@@ -1,4 +1,4 @@
-name: CS3 v4.5.0 Android ABI builds
+name: CS3 v4.6.0 Android ABI builds
 on:
   workflow_dispatch:
   push:
@@ -105,7 +105,7 @@ jobs:
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
           cargo install cargo-ndk --version 4.1.2 --locked
-      - name: Test Android memory, GPU and CS3 resume policy
+      - name: Test Android memory, GPU, CS3 resume and plugin sync policy
         run: |
           chmod +x gradlew
           # Compile the actual policy and its tests in an isolated JVM project.
@@ -117,7 +117,7 @@ jobs:
           NUVIO_ENHANCED_SIGNING_CERT_SHA256: '0e922cd3b08b5943532c0b99a4e477815bca04b8aeba2c90e29908beccf35dec'
         run: |
           chmod +x gradlew
-          python3 scripts/ci/stable_android_signing.py --version-name 1.0.0-CS3.4.5.0 --compact
+          python3 scripts/ci/stable_android_signing.py --version-name 1.0.0-CS3.4.6.0 --compact
       - name: Verify standalone APK architecture and report download sizes
         run: |
           python3 - <<'PY'
@@ -140,7 +140,7 @@ jobs:
               if abi in found:
                   raise SystemExit("Duplicate APK for " + abi)
               found.add(abi)
-              target = destination / ("Nuvio-CS3-v4.5.0-" + abi + ".apk")
+              target = destination / ("Nuvio-CS3-v4.6.0-" + abi + ".apk")
               copy2(apk, target)
               print(f"{abi}: {target.stat().st_size / 1024 / 1024:.2f} MiB")
           if found != abis:
@@ -156,47 +156,47 @@ jobs:
           path: baseline-apk
       - name: Analyze APK size by component
         run: |
-          python3 scripts/ci/apk_size_report.py --baseline baseline-apk/Nuvio-CS3-v4.2.4-arm64-v8a.apk --optimized abi-apks/Nuvio-CS3-v4.5.0-arm64-v8a.apk --output apk-size-report/arm64.json
+          python3 scripts/ci/apk_size_report.py --baseline baseline-apk/Nuvio-CS3-v4.2.4-arm64-v8a.apk --optimized abi-apks/Nuvio-CS3-v4.6.0-arm64-v8a.apk --output apk-size-report/arm64.json
       - name: Upload APK size report
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.5.0-size-report
+          name: Nuvio-CS3-v4.6.0-size-report
           path: apk-size-report/
           if-no-files-found: error
           retention-days: 14
       - name: Upload arm64-v8a APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.5.0-arm64-v8a
-          path: abi-apks/Nuvio-CS3-v4.5.0-arm64-v8a.apk
+          name: Nuvio-CS3-v4.6.0-arm64-v8a
+          path: abi-apks/Nuvio-CS3-v4.6.0-arm64-v8a.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload armeabi-v7a APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.5.0-armeabi-v7a
-          path: abi-apks/Nuvio-CS3-v4.5.0-armeabi-v7a.apk
+          name: Nuvio-CS3-v4.6.0-armeabi-v7a
+          path: abi-apks/Nuvio-CS3-v4.6.0-armeabi-v7a.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload x86 APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.5.0-x86
-          path: abi-apks/Nuvio-CS3-v4.5.0-x86.apk
+          name: Nuvio-CS3-v4.6.0-x86
+          path: abi-apks/Nuvio-CS3-v4.6.0-x86.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload x86_64 APK
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.5.0-x86_64
-          path: abi-apks/Nuvio-CS3-v4.5.0-x86_64.apk
+          name: Nuvio-CS3-v4.6.0-x86_64
+          path: abi-apks/Nuvio-CS3-v4.6.0-x86_64.apk
           if-no-files-found: error
           retention-days: 7
       - name: Upload R8 diagnostics if build fails
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: Nuvio-CS3-v4.5.0-r8-diagnostics
+          name: Nuvio-CS3-v4.6.0-r8-diagnostics
           path: androidApp/build/outputs/mapping/fullDebug/missing_rules.txt
           if-no-files-found: ignore
           retention-days: 7

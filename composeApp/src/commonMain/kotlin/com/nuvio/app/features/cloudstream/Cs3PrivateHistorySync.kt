@@ -267,11 +267,19 @@ internal object Cs3HistorySync {
                 catch (_: Exception) {
                     if (activeScope(profileId) == scope) _state.value = _state.value.copy(status = "Signed in, but history sync unavailable; verify SQL migration and permissions.")
                 }
+                if (upload) {
+                    try { Cs3PluginConfigSync.cycle(created, config, scope, profileId) }
+                    catch (cancelled: CancellationException) { throw cancelled }
+                    catch (_: Exception) { /* Optional plugin sync must not interrupt watch history. */ }
+                }
                 val untilRefresh = refreshAtMs - issued.elapsedNow().inWholeMilliseconds
                 delay(untilRefresh.coerceIn(1_000L, 60_000L))
             }
         } finally {
-            withContext(NonCancellable) { runCatching { created.close() } }
+            withContext(NonCancellable) {
+                if (upload) Cs3PluginConfigSync.stop()
+                runCatching { created.close() }
+            }
             if (_state.value.scopeKey == scope && _state.value.connected) _state.value = Cs3HistoryState(scopeKey = scope)
         }
     }

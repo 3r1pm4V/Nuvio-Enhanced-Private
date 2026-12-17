@@ -54,6 +54,17 @@ class Cs3PrivateHistoryTest {
         assertTrue(mergeCs3HistoryItems(emptyList(), listOf(row, finished), false).isEmpty())
         assertEquals(1, mergeCs3HistoryItems(emptyList(), listOf(row, row), false).size)
     }
+    @Test fun legacyMetadataDuplicatesCollapseWithoutDeletingHistory() {
+        val local = entry()
+        val row = assertNotNull(Cs3HistoryRow.from(local))
+        val remote = row.copy(title_key = "c".repeat(64), episode_key = "d".repeat(64), last_watched = 2000, position_ms = 5000)
+        val projected = mergeCs3HistoryItems(listOf(local.toContinueWatchingItem()), listOf(remote), true,
+            localHistory = { row })
+        assertEquals(1, projected.size)
+        assertEquals(5000L, projected.single().resumePositionMs)
+        assertEquals(2, mergeCs3HistoryItems(listOf(local.toContinueWatchingItem()), listOf(remote.copy(provider = "Other")), true,
+            localHistory = { row }).size)
+    }
     @Test fun scopeSeparatesAccountsAndProfiles() {
         assertNotEquals(Cs3HistoryIdentity.scope("a", 1), Cs3HistoryIdentity.scope("a", 2))
         assertNotEquals(Cs3HistoryIdentity.scope("a", 1), Cs3HistoryIdentity.scope("b", 1))

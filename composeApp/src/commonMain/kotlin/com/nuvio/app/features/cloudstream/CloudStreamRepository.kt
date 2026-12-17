@@ -75,9 +75,11 @@ expect object CloudStreamRepository {
     fun removeRepository(manifestUrl: String)
 
     suspend fun installPlugin(pluginId: String): CloudStreamInstallResult
+    suspend fun installApprovedPlugin(pluginId: String, expectedVersion: Int, expectedHash: String): CloudStreamInstallResult
     suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult
     suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult
     fun setPluginEnabled(pluginId: String, enabled: Boolean)
+    fun setApprovedPluginEnabled(pluginId: String, enabled: Boolean, expectedVersion: Int, expectedHash: String)
     fun removePlugin(pluginId: String)
 
     suspend fun getMainPage(providerId: String, page: Int = 1): Result<List<Pair<String, List<CloudStreamSearchItem>>>>
