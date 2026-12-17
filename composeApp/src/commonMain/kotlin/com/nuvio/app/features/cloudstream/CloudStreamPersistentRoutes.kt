@@ -27,6 +27,9 @@ internal object CloudStreamSessionRoutes {
         val providerId: String, val data: String, val playbackOnly: Boolean,
         val parentId: String? = null, val season: Int? = null, val episode: Int? = null,
         val numbered: Boolean = false,
+        val historyScope: String? = null,
+        val historyTitleKey: String? = null,
+        val historyEpisodeKey: String? = null,
     )
     @Serializable
     private data class Snapshot(val salt: String, val entries: Map<String, Entry> = emptyMap())
@@ -91,9 +94,45 @@ internal object CloudStreamSessionRoutes {
 
     fun register(providerId: String, data: String, playbackOnly: Boolean = false): String = synchronized(lock) {
         val id = makeId(snapshot.salt, "$playbackOnly:${providerId.length}:$providerId$data")
+        if (snapshot.entries[id]?.let { it.providerId == providerId && it.data == data && it.playbackOnly == playbackOnly } == true) return@synchronized id
         transient[id] = Entry(providerId, data, playbackOnly)
         while (transient.size > MAX_ENTRIES) transient.remove(transient.keys.first())
         id
+    }
+
+    fun registerForSession(expectedToken: String, providerId: String, data: String): String = synchronized(lock) {
+        check(token == expectedToken) { "Profile changed" }
+        register(providerId, data)
+    }
+
+    // Bind only a locally resolved, user-confirmed route to an existing history row.
+    // The alias carries hashes, not provider payloads, and stays scoped to its account/profile.
+    fun bindHistory(expectedToken: String, scope: String, parentId: String, videoId: String,
+                    titleKey: String, episodeKey: String): Boolean = synchronized(lock) {
+        if (token != expectedToken || !writable || listOf(scope, titleKey, episodeKey).any { !Regex("[0-9a-f]{64}").matches(it) }) return@synchronized false
+        val parent = snapshot.entries[parentId] ?: return@synchronized false
+        val video = snapshot.entries[videoId] ?: return@synchronized false
+        if (parent.playbackOnly || (videoId != parentId && (!video.playbackOnly || video.parentId != parentId || video.providerId != parent.providerId))) return@synchronized false
+        if (parent.historyScope == scope && parent.historyTitleKey != null && parent.historyTitleKey != titleKey) return@synchronized false
+        if (video.historyScope == scope && video.historyEpisodeKey != null && video.historyEpisodeKey != episodeKey) return@synchronized false
+        val updated = LinkedHashMap(snapshot.entries)
+        updated[parentId] = parent.copy(historyScope = scope, historyTitleKey = titleKey,
+            historyEpisodeKey = if (videoId == parentId) episodeKey else null)
+        if (videoId != parentId) updated[videoId] = video.copy(historyScope = scope, historyTitleKey = titleKey, historyEpisodeKey = episodeKey)
+        val next = snapshot.copy(entries = updated)
+        val payload = json.encodeToString(next)
+        val activeProfile = profile ?: return@synchronized false
+        if (payload.encodeToByteArray().size > MAX_PAYLOAD_BYTES) return@synchronized false
+        if (runCatching { saveSnapshot(activeProfile, payload) }.isFailure) return@synchronized false
+        snapshot = next
+        true
+    }
+
+    fun historyKeys(scope: String?, parentId: String, videoId: String): Pair<String?, String?> = synchronized(lock) {
+        if (scope == null) return@synchronized null to null
+        val parent = resolve(parentId)?.takeIf { it.historyScope == scope }
+        val video = resolve(videoId)?.takeIf { it.historyScope == scope && (videoId == parentId || it.parentId == parentId) }
+        parent?.historyTitleKey to video?.historyEpisodeKey
     }
 
     fun preview(item: CloudStreamSearchItem): MetaPreview =
@@ -129,7 +168,9 @@ internal object CloudStreamSessionRoutes {
             } else null
             val episodeId = if (numbered) stableNumber ?: legacyData ?: makeId(snapshot.salt, identity)
                 else makeId(snapshot.salt, identity)
-            group[episodeId] = Entry(parent.providerId, data.data, true, id, video.season, video.episode, numbered)
+            val previous = snapshot.entries[episodeId]
+            group[episodeId] = Entry(parent.providerId, data.data, true, id, video.season, video.episode, numbered,
+                previous?.historyScope, previous?.historyTitleKey, previous?.historyEpisodeKey)
             video.copy(id = episodeId)
         }.distinctBy { it.id }
         check(type != "series" || mapped.isNotEmpty()) { "No usable episodes" }

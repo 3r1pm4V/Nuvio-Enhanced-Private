@@ -587,12 +587,14 @@ fun HomeScreen(
     }
     val privateCs3History by Cs3HistorySync.state.collectAsStateWithLifecycle()
     val continueWatchingItems = remember(nativeContinueWatchingItems, privateCs3History, activeProfileId) {
-        mergeCs3HistoryItems(nativeContinueWatchingItems, privateCs3History.visibleRows(activeProfileId), localPlayable = true)
+        mergeCs3HistoryItems(nativeContinueWatchingItems, privateCs3History.visibleRows(activeProfileId), localPlayable = true,
+            scope = privateCs3History.scopeKey, localLastWatched = { item ->
+                if (com.nuvio.app.features.cloudstream.CloudStreamSessionRoutes.isAvailable(item.videoId))
+                    WatchProgressRepository.progressForVideo(item.videoId, item.parentMetaId)?.lastUpdatedEpochMs else null
+            })
     }
     val safeCs3Click: (ContinueWatchingItem) -> Unit = { item ->
-        if (Cs3HistoryIdentity.isDisplay(item.parentMetaId)) {
-            NuvioToastController.show("CS3 source unavailable on this device. Your watch progress is preserved.")
-        } else onContinueWatchingClick?.invoke(item)
+        onContinueWatchingClick?.invoke(item)
     }
     val safeCs3LongPress: (ContinueWatchingItem) -> Unit = { item ->
         if (Cs3HistoryIdentity.isDisplay(item.parentMetaId)) {

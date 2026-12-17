@@ -44,6 +44,34 @@ class CloudStreamPersistentRoutesTest {
     }
 
     @Test
+    fun confirmedHistoryAliasPersistsAndIsScoped() {
+        val routes = CloudStreamSessionRoutes
+        val disk = mutableMapOf<Int, String>()
+        fun restore() = routes.restore(1, { disk[it] }, { p, data -> disk[p] = data })
+        try {
+            restore()
+            val scope = "a".repeat(64)
+            val titleKey = "b".repeat(64)
+            val episodeKey = "c".repeat(64)
+            val id = routes.register("provider", "title")
+            val video = routes.registerDetails(routes.sessionToken(), id, requireNotNull(routes.resolve(id)), listOf(
+                MetaVideo(cloudStreamRouteId("provider", "episode"), "Episode", season = 1, episode = 2)
+            ), "series").single().id
+            assertTrue(routes.bindHistory(routes.sessionToken(), scope, id, video, titleKey, episodeKey))
+            assertEquals(titleKey to episodeKey, routes.historyKeys(scope, id, video))
+            assertEquals(null to null, routes.historyKeys("d".repeat(64), id, video))
+            val oldToken = routes.sessionToken()
+            routes.clear()
+            restore()
+            assertEquals(titleKey to episodeKey, routes.historyKeys(scope, id, video))
+            assertFalse(routes.bindHistory(oldToken, scope, id, video, titleKey, episodeKey))
+            assertFalse(routes.bindHistory(routes.sessionToken(), scope, id, video, titleKey, "d".repeat(64)))
+            assertEquals(id, routes.register("provider", "title"))
+            assertEquals(titleKey to episodeKey, routes.historyKeys(scope, id, video))
+        } finally { routes.clear() }
+    }
+
+    @Test
     fun missingEpisodeNumbersDoNotMergeDistinctDirectProgress() {
         val row = WatchProgressEntry("series", "cs3local:parent", "series", "cs3local:episode1",
             "Title", lastPositionMs = 30_000L, durationMs = 120_000L, lastUpdatedEpochMs = 1L)

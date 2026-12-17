@@ -10,12 +10,14 @@ internal object Cs3HistoryIdentity {
     private val localPattern = Regex("cs3local:[0-9a-f]{64}")
     fun isLocal(id: String) = localPattern.matches(id)
     fun isDisplay(id: String) = id.startsWith("cs3history:")
-    fun titleKey(id: String): String? = id.takeIf(::isLocal)?.let {
+    fun titleKey(id: String, scope: String? = null): String? = id.takeIf(::isLocal)?.let {
+        CloudStreamSessionRoutes.historyKeys(scope, id, id).first ?:
         sha256Hex(("cs3-history-title-v1:" + it).encodeToByteArray())
     }
-    fun episodeKey(parent: String, video: String): String? =
+    fun episodeKey(parent: String, video: String, scope: String? = null): String? =
         if (isLocal(parent) && isLocal(video))
-            sha256Hex(("cs3-history-episode-v1:" + parent + ":" + video).encodeToByteArray())
+            CloudStreamSessionRoutes.historyKeys(scope, parent, video).second ?:
+                sha256Hex(("cs3-history-episode-v1:" + parent + ":" + video).encodeToByteArray())
         else null
     fun scope(userId: String, profileId: Int) =
         sha256Hex(("cs3-history-profile-v1:" + userId + ":" + profileId).encodeToByteArray())
@@ -62,16 +64,16 @@ internal data class Cs3HistoryRow(
         lastPositionMs = position_ms, durationMs = duration_ms,
         lastUpdatedEpochMs = last_watched, isCompleted = completed,
     ).toContinueWatchingItem().let { item ->
-        item.copy(subtitle = listOf(item.subtitle, provider.orEmpty(), "CS3 · source unavailable on this device")
+        item.copy(subtitle = listOf(item.subtitle, provider.orEmpty(), "CS3 · synced history")
             .filter { it.isNotBlank() }.joinToString(" · "))
     }
 
     companion object {
         private val keyPattern = Regex("[0-9a-f]{64}")
         private const val maxDuration = 7L * 24 * 60 * 60 * 1000
-        fun from(entry: WatchProgressEntry): Cs3HistoryRow? {
-            val titleKey = Cs3HistoryIdentity.titleKey(entry.parentMetaId) ?: return null
-            val episodeKey = Cs3HistoryIdentity.episodeKey(entry.parentMetaId, entry.videoId) ?: return null
+        fun from(entry: WatchProgressEntry, scope: String? = null): Cs3HistoryRow? {
+            val titleKey = Cs3HistoryIdentity.titleKey(entry.parentMetaId, scope) ?: return null
+            val episodeKey = Cs3HistoryIdentity.episodeKey(entry.parentMetaId, entry.videoId, scope) ?: return null
             val title = cleanLabel(entry.title, 300) ?: return null
             if (entry.title == entry.parentMetaId || title.startsWith("cs3local:")) return null
             return Cs3HistoryRow(
@@ -109,6 +111,8 @@ internal fun mergeCs3HistoryItems(
     current: List<ContinueWatchingItem>,
     rows: List<Cs3HistoryRow>,
     localPlayable: Boolean,
+    scope: String? = null,
+    localLastWatched: ((ContinueWatchingItem) -> Long?)? = null,
 ): List<ContinueWatchingItem> {
     val latest = rows.filter { it.valid() }.groupBy { it.title_key }.mapValues { (_, group) ->
         group.maxWith(compareBy<Cs3HistoryRow> { it.last_watched }.thenBy { it.episode_key })
@@ -116,10 +120,11 @@ internal fun mergeCs3HistoryItems(
     if (latest.isEmpty()) return current
     val represented = mutableSetOf<String>()
     val result = current.mapNotNull { item ->
-        val key = Cs3HistoryIdentity.titleKey(item.parentMetaId) ?: return@mapNotNull item
+        val key = Cs3HistoryIdentity.titleKey(item.parentMetaId, scope) ?: return@mapNotNull item
         val row = latest[key] ?: return@mapNotNull item
         val first = represented.add(key)
-        if (localPlayable) item else if (!first || row.completed) null else row.displayItem()
+        if (localPlayable && (localLastWatched == null || (localLastWatched(item) ?: -1L) >= row.last_watched)) item
+        else if (!first || row.completed) null else row.displayItem()
     }
     val extra = latest.values.filter { it.title_key !in represented && !it.completed }
         .sortedByDescending { it.last_watched }.map { it.displayItem() }

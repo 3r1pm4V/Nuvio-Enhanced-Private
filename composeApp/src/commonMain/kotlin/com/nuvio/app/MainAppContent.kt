@@ -153,6 +153,10 @@ import com.nuvio.app.features.player.recordExternalPlaybackProgress
 import com.nuvio.app.features.player.ExternalPlayerPlatform
 import com.nuvio.app.features.player.PlayerLaunch
 import com.nuvio.app.features.cloudstream.CloudStreamPlaybackSource
+import com.nuvio.app.features.cloudstream.Cs3AndroidHistoryResumeDialog
+import com.nuvio.app.features.cloudstream.Cs3HistoryIdentity
+import com.nuvio.app.features.cloudstream.Cs3HistoryRow
+import com.nuvio.app.features.cloudstream.Cs3HistorySync
 import com.nuvio.app.features.cloudstream.Cs3OpenMedia
 import com.nuvio.app.features.cloudstream.LocalCs3OpenMediaPlayback
 import com.nuvio.app.features.player.PlayerLaunchStore
@@ -816,6 +820,7 @@ internal fun MainAppContent(
     var resumePromptItem by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     var lastExternalPlayerLaunch by remember { mutableStateOf<PlayerLaunch?>(null) }
     val activePlaybackProfileId = activeProfileIndex ?: ProfileRepository.activeProfileId
+    var pendingCs3Resume by remember(activePlaybackProfileId) { mutableStateOf<Pair<String, Cs3HistoryRow>?>(null) }
     val launchExternalPlayer = rememberExternalPlayerLauncher { result ->
         if (result != null) {
             val fallbackSession = lastExternalPlayerLaunch?.externalPlaybackSession()
@@ -1437,7 +1442,14 @@ internal fun MainAppContent(
 
         val openContinueWatching: (ContinueWatchingItem, Boolean, Boolean) -> Unit = { item, manualSelection, startFromBeginning ->
             resumePromptItem = null
-            if (Cs3OpenMedia.matches(item.parentMetaId, item.videoId)) {
+            if (Cs3HistoryIdentity.isDisplay(item.parentMetaId)) {
+                val scope = Cs3HistorySync.activeScope(activePlaybackProfileId)
+                val row = Cs3HistorySync.state.value.visibleRows(activePlaybackProfileId).singleOrNull {
+                    "cs3history:" + it.title_key == item.parentMetaId && "cs3history:" + it.episode_key == item.videoId && !it.completed
+                }
+                if (scope != null && row != null && AppFeaturePolicy.pluginsEnabled) pendingCs3Resume = scope to row
+                else NuvioToastController.show("CS3 history source unavailable. Your progress is preserved.")
+            } else if (Cs3OpenMedia.matches(item.parentMetaId, item.videoId)) {
                 openCs3OpenMedia(Cs3OpenMedia.source, startFromBeginning)
             } else if (item.isCloudLibraryContinueWatchingItem()) {
                 coroutineScope.launch {
@@ -1504,6 +1516,7 @@ internal fun MainAppContent(
 
         val onContinueWatchingClick: (ContinueWatchingItem) -> Unit = { item ->
             if (
+                !Cs3HistoryIdentity.isDisplay(item.parentMetaId) &&
                 !Cs3OpenMedia.matches(item.parentMetaId, item.videoId) &&
                 !item.isCloudLibraryContinueWatchingItem() &&
                 continueWatchingPreferencesUiState.clickAction.opensDetails(item)
@@ -2505,6 +2518,16 @@ internal fun MainAppContent(
                     kotlinx.coroutines.delay(1200)
                     profileSwitchLoading = false
                 }
+            }
+
+            pendingCs3Resume?.let { (scope, row) ->
+                Cs3AndroidHistoryResumeDialog(row, scope, activePlaybackProfileId,
+                    onDismiss = { pendingCs3Resume = null },
+                    onResume = { item ->
+                        pendingCs3Resume = null
+                        openContinueWatching(item, false, false)
+                    },
+                )
             }
 
             NuvioFloatingPrompt(

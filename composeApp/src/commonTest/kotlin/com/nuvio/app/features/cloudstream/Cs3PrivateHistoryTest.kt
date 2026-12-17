@@ -40,6 +40,14 @@ class Cs3PrivateHistoryTest {
         val row = assertNotNull(Cs3HistoryRow.from(entry()))
         assertEquals(listOf(local), mergeCs3HistoryItems(listOf(local), listOf(row), true))
     }
+    @Test fun newerRemoteProgressOverridesStaleLocalCardWithoutMutation() {
+        val local = entry().toContinueWatchingItem()
+        val row = assertNotNull(Cs3HistoryRow.from(entry())).copy(last_watched = 2000, position_ms = 5000)
+        val selected = mergeCs3HistoryItems(listOf(local), listOf(row), true, localLastWatched = { 1234 }).single()
+        assertTrue(Cs3HistoryIdentity.isDisplay(selected.parentMetaId))
+        assertEquals(5000L, selected.resumePositionMs)
+        assertEquals(listOf(local), mergeCs3HistoryItems(listOf(local), listOf(row), true, localLastWatched = { 3000 }))
+    }
     @Test fun duplicateAndCompletedHistoryDoNotCreateOldResumeCards() {
         val row = assertNotNull(Cs3HistoryRow.from(entry()))
         val finished = row.copy(last_watched = 1235, completed = true)

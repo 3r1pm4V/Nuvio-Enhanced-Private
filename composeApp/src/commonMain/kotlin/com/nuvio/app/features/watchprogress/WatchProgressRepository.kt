@@ -1189,12 +1189,13 @@ object WatchProgressRepository {
     internal fun cs3HistoryExport(profileId: Int): List<com.nuvio.app.features.cloudstream.Cs3HistoryRow> {
         if (!hasLoaded || currentProfileId != profileId || ProfileRepository.activeProfileId != profileId) return emptyList()
         val generation = profileGeneration
+        val historyScope = com.nuvio.app.features.cloudstream.Cs3HistorySync.activeScope(profileId)
         val result = localEntriesSnapshot().asSequence()
             .filter { it.isLocalCs3() }
-            .mapNotNull { com.nuvio.app.features.cloudstream.Cs3HistoryRow.from(it) }
+            .mapNotNull { com.nuvio.app.features.cloudstream.Cs3HistoryRow.from(it, historyScope) }
             .sortedByDescending { it.last_watched }.distinctBy { it.episode_key }.take(200).toList()
         return if (currentProfileId == profileId && profileGeneration == generation &&
-            ProfileRepository.activeProfileId == profileId) result else emptyList()
+            ProfileRepository.activeProfileId == profileId && com.nuvio.app.features.cloudstream.Cs3HistorySync.activeScope(profileId) == historyScope) result else emptyList()
     }
 
     fun applyExternalProgress(entries: List<WatchProgressEntry>) {

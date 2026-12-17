@@ -12,11 +12,13 @@ kotlin {
     jvmToolchain(17)
     sourceSets.named("main") {
         kotlin.srcDir(repositoryRoot.resolve("composeApp/src/commonMain/kotlin/com/nuvio/app/core/performance"))
-        kotlin.include("**/DevicePerformanceBudget.kt")
+        kotlin.srcDir(repositoryRoot.resolve("composeApp/src/commonMain/kotlin/com/nuvio/app/features/cloudstream"))
+        kotlin.include("**/DevicePerformanceBudget.kt", "**/Cs3ResumeMatchPolicy.kt")
     }
     sourceSets.named("test") {
         kotlin.srcDir(repositoryRoot.resolve("composeApp/src/commonTest/kotlin/com/nuvio/app/core/performance"))
-        kotlin.include("**/DevicePerformancePolicyTest.kt")
+        kotlin.srcDir(repositoryRoot.resolve("composeApp/src/commonTest/kotlin/com/nuvio/app/features/cloudstream"))
+        kotlin.include("**/DevicePerformancePolicyTest.kt", "**/Cs3ResumeMatchPolicyTest.kt")
     }
 }
 
@@ -30,6 +32,7 @@ tasks.test {
     useJUnit()
     filter {
         includeTestsMatching("com.nuvio.app.core.performance.DevicePerformancePolicyTest")
+        includeTestsMatching("com.nuvio.app.features.cloudstream.Cs3ResumeMatchPolicyTest")
         isFailOnNoMatchingTests = true
     }
     testLogging {
