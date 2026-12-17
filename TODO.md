@@ -93,6 +93,8 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 ## 3. Desktop Windows x64: trạng thái & kế hoạch
 
 ### P0 — Windows 0.6/0.7: đăng nhập và backend (17/12/2026)
+- [x] Chủ repo báo đã thêm secret Desktop, file properties cung cấp có HTTPS URL và public publishable key hợp lệ theo định dạng workflow, fallback trống là tùy chọn; chưa xác minh giá trị secret trên GitHub hay xác thực thực tế. Đã yêu cầu chạy lại job 153953343190 của run 49948258818; attempt mới job 153965995140 đang chạy. Chờ bước cấu hình backend và MSI, sau đó test login/sync. Không lưu giá trị key hoặc URL trong TODO.
+
 - [x] Người dùng báo v0.6 Windows hiển thị Sign-in failed khi đăng nhập email. Không lưu thông tin đăng nhập.
 - [x] Xác minh CI v0.6 run 49946543394/job 153947613085 và v0.7 run 49948258818/job 153953343190: cả hai build thành công nhưng có cảnh báo `No authorized backend secrets configured for Desktop. Cloud login and sync require configuration.` Đây là lỗi cấu hình đã xác minh, chưa kết luận mật khẩu hay lỗi runtime khác.
 - [ ] Chủ repo cấu hình backend client được cấp quyền, cùng project Supabase với Android, qua secret `NUVIO_LOCAL_PROPERTIES_BASE64` trong repository Desktop (hoặc URL + anon/publishable key theo workflow). Không sao chép secret vào code/chat; GitHub không tự chia sẻ repo secrets.
