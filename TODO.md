@@ -12,12 +12,12 @@
 
 
 ## Snapshot Android 4.5.0 — 17/12/2026
-- [x] Android HEAD `f1d61aa7c5e0556bcbe1d507f3487003ddf37456` on feature/cs3-size-optimization. [CI run 50038397558](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50038397558) in_progress, no artifact yet.
+- [x] Android HEAD `f1d61aa7c5e0556bcbe1d507f3487003ddf37456` on feature/cs3-size-optimization. [CI run 50038397558](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50038397558) success; [ARM64 ZIP 17108692793](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50038397558/artifacts/17108692793), 64,309,933 bytes (61.33 MiB), +35,862 bytes vs 4.4.0. Isolated RAM/GPU/CS3 resume policy tests, signing and ABI verification passed. Actual cross-device playback and full host tests pending.
 - [x] User confirmed Mi Pad 4 manual search playback succeeds; remote Continue Watching fails. Code changes allow remote card click, show local installed/enabled/verified provider's unique exact title and explicit exact episode, require confirmation (history lacks canonical year/ID), call standard native stream flow with saved position. If ambiguous/unavailable, fail closed and keep history. Scoped route alias persists existing hashed history identity in local route storage and exports confirmed local progress with same keys; newer local position is preferred on handoff, newer remote history replaces stale local cards. No new backend migration, secrets, signing, DEX or Lite behavior changes.
 - [x] Added isolated pure resume policy tests to CI plus route alias persistence and newer remote history tests in commonTest. The latter full host suite remains deferred due to existing stale tests. CI compile/packaging and actual runtime validation pending.
 - [ ] Test Android 4.5.0 install over 4.4.0 on both ROG 7 and Mi Pad 4: synced history → Confirm & resume → correct title/episode/position; watch and reopen on first device; app restart; provider disabled/ambiguous; profile switch; check duplicate history and stale/new progress. No guarantee for missing/inferred season/episode or multiple exact titles. Existing duplicate remote hashes not automatically consolidated.
 - [ ] Windows 0.9.0 unchanged; user plans playback test 18/12/2026. Windows→Android writeback remains deferred.
-- Last successful Android build: [4.4.0 ARM64 ZIP](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092/artifacts/17089340440).
+- Prior successful Android build: [4.4.0 ARM64 ZIP](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092/artifacts/17089340440).
 
 ## Snapshot trước — 17/12/2026 — Gói nâng cấp 4.4.0 / 0.9.0
 
