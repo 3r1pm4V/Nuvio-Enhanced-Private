@@ -20,8 +20,11 @@
 
 - [x] Android: Settings → Advanced → Device performance, Auto/Lite/Balanced/Performance (lưu SharedPreferences, hiệu lực sau khởi động lại process); RAM ≤4 GiB hoặc low-RAM bắt buộc Lite, Auto 4–6 GiB Balanced, >6 GiB Performance; RAM không xác định giữ mặc định Performance. Coil memory cap Lite 64 MiB/12%, Balanced 96 MiB/16%; disk cache 180 MiB cho Lite/Balanced; giới hạn mpv 32/48/64 MiB mỗi chiều (API cũ giữ giới hạn), Ash Swarm 2500/8000/26000 hạt theo profile/API, blur realtime chỉ Performance/API 31+. Giữ toàn bộ CS3 DEX, signing, applicationId, backend; đã thêm test policy, chờ CI.
 - [x] Windows: cache tìm kiếm catalog trong RAM 48 mục/30 giây, cache chỉ kết quả có dữ liệu, không cache link phát; UI retry tải chi tiết, mô tả title, và tìm title thay thế từ provider đang bật khi resolve thất bại. So khớp duy nhất title/year/type, season+episode rõ ràng (không inferred); người dùng xác nhận provider trước khi resolve. Không đổi extractor, không hỗ trợ embed-only hay vượt kiểm soát truy cập; test LRU/TTL và so khớp thay thế.
-- [ ] CI 4.4.0 và 0.9.0: xác thực test, signing, build, artifact; cập nhật run/artifact size/SHA khi hoàn tất.
-- [ ] Test thực tế ROG 7 (Auto Performance), Mi Pad 4 (Auto Lite), Windows: Big Buck Bunny và nội dung có quyền phát. Đo startup, RAM, scroll, seek; kiểm tra cài đè, CS3 DEX và login/sync.
+- [x] CI 4.4.0 và 0.9.0: cả hai success; xem run/artifact ở bảng trên và nhật ký bên dưới.
+- [x] ROG Phone 7 — Android 4.4.0, Lite: người dùng báo ổn, 4/12 checklist (4 mục ROG 7), ngày 17/12/2026. Chưa có số đo RAM/FPS hoặc chi tiết từng mục.
+- [ ] Mi Pad 4 (Auto Lite): 0/4 mục, chờ báo cáo người dùng.
+- [ ] Windows 0.9.0: 0/4 mục, chờ báo cáo người dùng.
+- Tiến độ kiểm thử thiết bị: 4/12 (33,3%), theo người dùng; không đồng nghĩa mọi provider đã xác nhận.
 - [ ] Chưa hoàn tất: ghi hai chiều lịch sử CS3 Windows → Android cần liên kết định danh gốc và cập nhật native progress dựa trên timestamp thật, tránh ghi đè tập hoặc tiến trình cũ. Giữ sync hiển thị hiện tại; không tự bật upload từ Windows.
 - [ ] Chưa xác nhận KKPhim/NguonC playback thật; chưa port OPhim/Phim Đỉnh Cao/Siêu Tầm Phim. Không có thêm dữ liệu về quyền nội dung/API. Không tuyên bố giảm kích thước APK, RAM hoặc độ trễ khi chưa đo.
 - Bản CI thành công gần nhất: [Android 4.3.10 ARM64](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49987012006/artifacts/17085926221), [Windows 0.8.8](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49985895211/artifacts/17085915190).
