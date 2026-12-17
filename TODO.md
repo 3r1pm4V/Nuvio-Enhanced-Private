@@ -14,7 +14,7 @@
 | Nền tảng | Repository | Nhánh | Commit đã xác minh | CI |
 | --- | --- | --- | --- | --- |
 | Android | [Nuvio-Enhanced-Private](https://github.com/3r1pm4V/Nuvio-Enhanced-Private) | `feature/cs3-size-optimization` | `748bb1b5f6c99ffb7762cbc2ee27efbf6c6458eb` (4.3.3 realtime watch sync) | [49946551958](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49946551958): success; [ARM64 APK ZIP](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49946551958/artifacts/17067902144). Chưa test realtime thiết bị. |
-| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `51043e98cef53e24194dc252dc57df009aeba19f` (0.7 watcher CI fix; code b9310a04) | [v0.7 MSI build 49948258818](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948258818): in progress; [watcher 49948414274](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948414274); [v0.6 MSI](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49946543394/artifacts/17067554854) CI success. |
+| Desktop | [Nuvio-Desktop-Enhanced](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced) | `feature/desktop-cs3-foundation` | `51043e98cef53e24194dc252dc57df009aeba19f` (0.7 watcher CI fix; code b9310a04) | [v0.7 MSI build 49948258818](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948258818): success (backend missing); [watcher 49948414274](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49948414274); [v0.6 MSI](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49946543394/artifacts/17067554854) CI success. |
 
 ### Tải APK hiện tại — CS3 v4.2.4 (ký cố định, CI success)
 - ARM64: [17011719346](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49822301331/artifacts/17011719346), ZIP 84677898 bytes.
@@ -91,6 +91,13 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 - [ ] Đánh giá mục tiêu giảm từ ZIP ARM64 ~80,76 MiB (v4.2.4) về gần 50 MiB nếu khả thi, không hy sinh chức năng khi chưa được chủ repo đồng ý.
 
 ## 3. Desktop Windows x64: trạng thái & kế hoạch
+
+### P0 — Windows 0.6/0.7: đăng nhập và backend (17/12/2026)
+- [x] Người dùng báo v0.6 Windows hiển thị Sign-in failed khi đăng nhập email. Không lưu thông tin đăng nhập.
+- [x] Xác minh CI v0.6 run 49946543394/job 153947613085 và v0.7 run 49948258818/job 153953343190: cả hai build thành công nhưng có cảnh báo `No authorized backend secrets configured for Desktop. Cloud login and sync require configuration.` Đây là lỗi cấu hình đã xác minh, chưa kết luận mật khẩu hay lỗi runtime khác.
+- [ ] Chủ repo cấu hình backend client được cấp quyền, cùng project Supabase với Android, qua secret `NUVIO_LOCAL_PROPERTIES_BASE64` trong repository Desktop (hoặc URL + anon/publishable key theo workflow). Không sao chép secret vào code/chat; GitHub không tự chia sẻ repo secrets.
+- [ ] Build lại Windows từ branch hiện tại sau khi secret được cấu hình; kiểm tra log xác nhận backend hiện diện, lấy artifact, thử login và đồng bộ tiến trình CS3 hai chiều trên thiết bị. Không reset dữ liệu Android.
+
 Upstream https://github.com/NuvioMedia/NuvioDesktop/tree/Dev (GPL-3.0), base `9419c682c8287af87ab245f067fd972ee87067ad`.
 Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmpv native bridge. Không phải Electron; Android .cs3 chứa classes.dex nên không thể chạy trực tiếp trên JVM desktop, không cam kết tương thích mọi plugin.
 
