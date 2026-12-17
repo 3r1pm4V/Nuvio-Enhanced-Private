@@ -111,7 +111,9 @@ internal fun MainTabsDestination(
         // The backdrop source is only consumed by the custom floating bar, not native or CLASSIC navigation.
         val floatingBarVisible = tabsRouteActive && !useNativeBottomTabs && navBarStyleSetting != NavBarStyle.CLASSIC
         val reducedMotion = LocalReducedMotion.current
-        val navBarBackdrop = if (floatingBarVisible && !reducedMotion) rememberNuvioBackdrop() else null
+        val navBarBackdrop = if (floatingBarVisible && !reducedMotion && DevicePerformanceBudget.allowsRealtimeBackdrop) {
+            rememberNuvioBackdrop()
+        } else null
         val floatingNavigationItems = mainFloatingNavigationItems(
             highlightedTab = highlightedTab,
             showLiveTv = showLiveTvInNavigation,

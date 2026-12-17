@@ -77,14 +77,14 @@ val LocalNuvioSheetBackdrop = staticCompositionLocalOf<NuvioSheetBackdrop?> { nu
 
 @Composable
 fun NuvioSheetBackdropHost(
-    sheetBackdrop: NuvioSheetBackdrop,
+    sheetBackdrop: NuvioSheetBackdrop?,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalNuvioSheetBackdrop provides sheetBackdrop) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (sheetBackdrop.activeSheets > 0 && isLiquidGlassSupported()) Modifier.nuvioBackdropSource(sheetBackdrop.backdrop) else Modifier),
+                .then(if (sheetBackdrop != null && sheetBackdrop.activeSheets > 0 && isLiquidGlassSupported()) Modifier.nuvioBackdropSource(sheetBackdrop.backdrop) else Modifier),
         ) {
             content()
         }

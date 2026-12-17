@@ -10,6 +10,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.performance.DevicePerformanceBudget
+import com.nuvio.app.features.settings.ThemeSettingsRepository
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.nuvio.app.core.auth.AuthStorage
 import com.nuvio.app.core.network.ServerConfigurationStorage
@@ -210,8 +214,15 @@ open class MainActivity : AppCompatActivity() {
     private fun showContent() {
         handleIncomingAppIntent(intent)
         setContent {
-            val sheetBackdropSource = rememberNuvioBackdrop()
-            val sheetBackdrop = remember(sheetBackdropSource) { NuvioSheetBackdrop(sheetBackdropSource) }
+            val reducedMotion by remember {
+                ThemeSettingsRepository.ensureLoaded()
+                ThemeSettingsRepository.reducedMotion
+            }.collectAsStateWithLifecycle()
+            // Keep the host in place so changing motion preferences doesn't recreate App().
+            val sheetBackdrop = if (DevicePerformanceBudget.allowsRealtimeBackdrop && !reducedMotion) {
+                val source = rememberNuvioBackdrop()
+                remember(source) { NuvioSheetBackdrop(source) }
+            } else null
             NuvioSheetBackdropHost(sheetBackdrop = sheetBackdrop) {
                 App()
             }

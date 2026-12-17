@@ -3,14 +3,18 @@ package com.nuvio.app.core.ui
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint as AndroidPaint
 import android.os.Build
+import com.nuvio.app.core.performance.DevicePerformanceBudget
+import com.nuvio.app.core.performance.DevicePerformancePolicy
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 
-internal actual val ashSwarmMaxGrainBudget: Int =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) 26000 else 15000
+internal actual val ashSwarmMaxGrainBudget: Int
+    get() = DevicePerformancePolicy.ashSwarmGrainBudget(
+        DevicePerformanceBudget.isConstrained, Build.VERSION.SDK_INT,
+    )
 
 internal actual class AshSwarmRenderer actual constructor(maxGrains: Int) {
     private val batched = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q

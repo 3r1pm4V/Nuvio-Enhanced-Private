@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Context
+import com.nuvio.app.core.performance.DevicePerformanceBudget
+import com.nuvio.app.core.performance.DevicePerformancePolicy
 import android.content.ContextWrapper
 import android.text.SpannableString
 import android.net.Uri
@@ -2422,8 +2425,9 @@ private class NuvioLibmpvView(
         mpv.setOptionString("tls-verify", "yes")
         mpv.setOptionString("tls-ca-file", "${context.filesDir.path}/cacert.pem")
         mpv.setOptionString("demuxer-lavf-o", "protocol_whitelist=[file,crypto,data,http,https,tcp,tls]").logIfMpvError("demuxer-lavf-o")
-        mpv.setOptionString("demuxer-max-bytes", "${libmpvCacheBytes()}").logIfMpvError("demuxer-max-bytes")
-        mpv.setOptionString("demuxer-max-back-bytes", "${libmpvCacheBytes()}").logIfMpvError("demuxer-max-back-bytes")
+        val cacheBytes = libmpvCacheBytes(context)
+        mpv.setOptionString("demuxer-max-bytes", "$cacheBytes").logIfMpvError("demuxer-max-bytes")
+        mpv.setOptionString("demuxer-max-back-bytes", "$cacheBytes").logIfMpvError("demuxer-max-back-bytes")
         // Room above 100% for the player's amplification (+10 dB is about 316%).
         mpv.setOptionString("volume-max", "$LIBMPV_MAX_VOLUME_PERCENT").logIfMpvError("volume-max")
         mpv.setOptionString("vd-lavc-film-grain", "cpu")
@@ -3388,8 +3392,14 @@ private fun MPVNode.toMpvNodeSummary(): String =
 
 private const val LIBMPV_MAX_VOLUME_PERCENT = 400
 
-private fun libmpvCacheBytes(): Int =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) 64 * 1024 * 1024 else 32 * 1024 * 1024
+private fun libmpvCacheBytes(context: Context): Int {
+    val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+    val info = ActivityManager.MemoryInfo()
+    manager?.getMemoryInfo(info)
+    val constrained = DevicePerformanceBudget.isConstrained ||
+        DevicePerformancePolicy.isConstrained(manager?.isLowRamDevice == true, info.totalMem)
+    return DevicePerformancePolicy.libmpvCacheBytes(constrained, Build.VERSION.SDK_INT)
+}
 
 private fun Int.logIfMpvError(option: String) {
     if (this < 0) {
