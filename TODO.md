@@ -12,11 +12,12 @@
 
 
 ## Snapshot Android 4.6.0 — 17/12/2026
-- [x] Code pushed fast-forward to `feature/cs3-size-optimization` at `46989d0f653ff30a87d88b760f8f72a2c6349459`; [CI run 50046728631](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50046728631) in progress, no verified artifact yet.
+- [x] Code pushed fast-forward to `feature/cs3-size-optimization` at `46989d0f653ff30a87d88b760f8f72a2c6349459`; [CI run 50046728631](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50046728631) success. [ARM64 ZIP 17111204913](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50046728631/artifacts/17111204913), 64,348,451 bytes (61.37 MiB), +38,518 bytes vs 4.5.0. CI signing, ABI and isolated RAM/GPU/CS3 policy checks passed; runtime test pending.
 - [x] User confirmed duplicate Biệt Đội Tàng Hình S1 E23 cards both playable on 4.5.0. New UI-only dedup groups corroborated provider/title/type/season/episode/exact poster, retains newer timestamp (local tie); no DB deletion, preserves different providers or ambiguous metadata. Pure policy CI tests and commonTest projection regression added.
 - [x] Android plugin config sync uses separate authenticated CS3 Supabase project, scoped by account/profile, revision compare-and-set, no executable or stream data stored. Publish explicitly from primary ROG 7; review package/repo/version/SHA-256 on Mi Pad 4, accept third-party plugin warning, then batch restore. Does not delete local plugins, skip mismatched or unverified versions; revisions need new review. History remains independent if migration missing. Not continuous automatic upload from both devices.
 - [ ] User must run [cs3-plugin-config-v1.sql](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/blob/feature/cs3-size-optimization/supabase/cs3-plugin-config-v1.sql) in their private CS3 sync Supabase project only; not original Nuvio backend.
-- [ ] CI verify ARM64/Lite/signing/DEX and record artifact; test on actual ROG 7/Mi Pad 4: install over 4.5, check duplicate cards and resume, publish main device, restore on tablet, restart, profile switch/disconnect, version/hash mismatch, and no history loss. Full host tests not verified.
+- [x] CI build and APK artifact verified; signing and ABI checks passed.
+- [ ] Test on actual ROG 7/Mi Pad 4: install over 4.5, check duplicate cards and resume, publish main device, restore on tablet, restart, profile switch/disconnect, version/hash mismatch, and no history loss. Full host tests not verified.
 - [ ] Windows stays at 0.9.0; user plans playback test tomorrow.
 
 ## Snapshot Android 4.5.0 — 17/12/2026
