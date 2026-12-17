@@ -93,6 +93,8 @@ Bản gốc Mobile Enhanced 1.0.0 (build 157); upstream/fork tham chiếu:
 ## 3. Desktop Windows x64: trạng thái & kế hoạch
 
 ### P0 — Windows 0.6/0.7: đăng nhập và backend (17/12/2026)
+- [x] Chủ repo báo đã sửa Base64 secret; GitHub chấp nhận rerun job cũ 153965995140, run 49948258818 attempt mới job 153978644870 queued. Chờ xác minh bước backend, đóng gói MSI và thử đăng nhập thực tế.
+
 - [x] Rebuild run 49948258818 job 153965995140 thất bại ở bước Prepare authorized Supabase client configuration: `NUVIO_LOCAL_PROPERTIES_BASE64 is not valid UTF-8 Base64.` Test CS3/JVM trước đó pass, package MSI bị skip. Secret đã được nhận nhưng định dạng sai; chưa xác minh nội dung thực tế. Hướng dẫn chủ repo Base64 encode file properties qua PowerShell Set-Clipboard rồi cập nhật secret, chờ xác nhận trước khi rerun. Không lưu giá trị secret.
 
 - [x] Chủ repo báo đã thêm secret Desktop, file properties cung cấp có HTTPS URL và public publishable key hợp lệ theo định dạng workflow, fallback trống là tùy chọn; chưa xác minh giá trị secret trên GitHub hay xác thực thực tế. Đã yêu cầu chạy lại job 153953343190 của run 49948258818; attempt mới job 153965995140 đang chạy. Chờ bước cấu hình backend và MSI, sau đó test login/sync. Không lưu giá trị key hoặc URL trong TODO.
