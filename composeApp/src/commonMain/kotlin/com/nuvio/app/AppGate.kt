@@ -167,6 +167,18 @@ internal fun AppGate(
 
     val gateScope = rememberCoroutineScope()
     var gateScreen by rememberSaveable { mutableStateOf(AppGateScreen.Loading.name) }
+    val cs3ScopeProfile = if (gateScreen == AppGateScreen.Main.name && authState is AuthState.Authenticated)
+        profileState.activeProfile?.profileIndex else null
+    LaunchedEffect(ownsAppRuntime, (authState as? AuthState.Authenticated)?.userId, cs3ScopeProfile) {
+        if (!ownsAppRuntime) return@LaunchedEffect
+        com.nuvio.app.features.cloudstream.Cs3HistorySync.activate(cs3ScopeProfile, upload = true)
+        if (cs3ScopeProfile != null) {
+            while (true) {
+                kotlinx.coroutines.delay(30_000L)
+                com.nuvio.app.features.cloudstream.Cs3HistorySync.activate(cs3ScopeProfile, upload = true)
+            }
+        }
+    }
     var introHoldElapsed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(AppIntroMinDurationMs)
