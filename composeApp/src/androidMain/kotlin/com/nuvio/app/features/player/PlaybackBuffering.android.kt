@@ -3,6 +3,7 @@
 package com.nuvio.app.features.player
 
 import android.content.Context
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import android.net.Uri
 import android.os.Build
 import android.os.SharedMemory
@@ -72,7 +73,7 @@ internal fun PlayerSettingsUiState.buildPlaybackLoadControl(localFileSource: Boo
             )
             .setTargetBufferBytes(heapLimitBytes.toInt())
         else -> builder
-            .setBackBuffer(10_000, true)
+            .setBackBuffer(if (DevicePerformanceBudget.isConstrained) 0 else 10_000, true)
             .setBufferDurationsMs(
                 DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
                 50_000,

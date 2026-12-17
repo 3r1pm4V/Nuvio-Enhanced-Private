@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
@@ -749,7 +750,7 @@ fun HomeScreen(
             }
 
             val todayIsoDate = CurrentDateProvider.todayIsoDate()
-            val semaphore = Semaphore(NEXT_UP_RESOLUTION_CONCURRENCY)
+            val semaphore = Semaphore(if (DevicePerformanceBudget.isConstrained) 2 else NEXT_UP_RESOLUTION_CONCURRENCY)
             val freshResults = mutableMapOf<String, Pair<Long, ContinueWatchingItem>>()
             val processedFreshContentIds = mutableSetOf<String>()
 
@@ -1049,7 +1050,7 @@ fun HomeScreen(
                         Crossfade(
                             targetState = showHeroSkeleton,
                             modifier = Modifier.nuvioHorizontalScrollBleed(LocalVerticalBarPadding.current),
-                            animationSpec = tween(320),
+                            animationSpec = tween(if (DevicePerformanceBudget.isConstrained) 0 else 320),
                             label = "HomeHeroLoading",
                         ) { isLoading ->
                             when {
@@ -1230,7 +1231,7 @@ fun HomeScreen(
                                             collection = collection,
                                             modifier = Modifier.padding(bottom = 12.dp),
                                             sectionPadding = homeSectionPadding,
-                                            animateGifs = animateCollectionGifs,
+                                            animateGifs = animateCollectionGifs && !DevicePerformanceBudget.isConstrained,
                                             onFolderClick = onFolderClick,
                                         )
                                     }

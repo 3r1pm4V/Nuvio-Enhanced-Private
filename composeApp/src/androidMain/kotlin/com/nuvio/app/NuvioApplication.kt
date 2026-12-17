@@ -1,9 +1,12 @@
 package com.nuvio.app
 
+import android.app.ActivityManager
 import android.app.Application
+import android.content.Context
 import android.os.Build
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 import coil3.network.cachecontrol.CacheControlCacheStrategy
@@ -11,6 +14,7 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.CachePolicy
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import com.nuvio.app.core.network.DnsPlatform
 import com.nuvio.app.core.network.SharedOkHttpClient
 import com.nuvio.app.core.network.NetworkErrorInterceptor
@@ -28,12 +32,28 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        updatePerformanceBudget(this)
         DnsPlatform.initialize(this)
     }
 
-    override fun newImageLoader(context: android.content.Context): ImageLoader {
+    private fun updatePerformanceBudget(context: Context) {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return
+        val info = ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        DevicePerformanceBudget.configure(manager.isLowRamDevice, info.totalMem)
+    }
+
+    override fun newImageLoader(context: Context): ImageLoader {
+        // The singleton may be created before Application.onCreate.
+        updatePerformanceBudget(context)
+        val constrained = DevicePerformanceBudget.isConstrained
         return ImageLoader.Builder(context)
-            .crossfade(true)
+            .crossfade(!constrained)
+            .apply {
+                if (constrained) memoryCache {
+                    MemoryCache.Builder().maxSizePercent(context, 0.12).build()
+                }
+            }
             .diskCachePolicy(CachePolicy.ENABLED)
             .memoryCachePolicy(CachePolicy.ENABLED)
             .components {

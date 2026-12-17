@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.enabledAddons
@@ -120,7 +121,7 @@ object HomeRepository {
             var firstErrorMessage: String? = null
             var publishedOnce = false
             var lastPublishMark = TimeSource.Monotonic.markNow()
-            val fetchPermits = Semaphore(HOME_CATALOG_MAX_CONCURRENT_FETCHES)
+            val fetchPermits = Semaphore(if (DevicePerformanceBudget.isConstrained) 3 else HOME_CATALOG_MAX_CONCURRENT_FETCHES)
             val completions = Channel<Pair<HomeCatalogDefinition, Result<HomeCatalogSection>>>(Channel.UNLIMITED)
 
             prioritizedRequests.forEach { request ->
