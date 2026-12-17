@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui.glass
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.runtime.Composable
@@ -59,14 +60,14 @@ object LiquidGlassSettings {
     var glassUiActive: Boolean by mutableStateOf(false)
 
     val enabled: Boolean
-        get() = userChoice ?: !glassUiActive
+        get() = !DevicePerformanceBudget.isConstrained && (userChoice ?: !glassUiActive)
 }
 
-fun isLiquidGlassAvailable(): Boolean = isRenderEffectSupported()
+fun isLiquidGlassAvailable(): Boolean = !DevicePerformanceBudget.isConstrained && isRenderEffectSupported()
 
 fun isLiquidGlassSupported(): Boolean = LiquidGlassSettings.enabled && isLiquidGlassAvailable()
 
-fun isLiquidRefractionSupported(): Boolean = isRuntimeShaderSupported()
+fun isLiquidRefractionSupported(): Boolean = !DevicePerformanceBudget.isConstrained && isRuntimeShaderSupported()
 
 interface LiquidGlassBackdropHost {
     val isReady: Boolean

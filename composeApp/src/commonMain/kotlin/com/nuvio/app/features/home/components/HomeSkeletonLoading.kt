@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home.components
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.landscapePosterHeightForWidth
@@ -41,6 +43,7 @@ import com.nuvio.app.core.ui.rememberScreenActiveInfiniteFloat
 
 @Composable
 private fun rememberHomeSkeletonBrush(): Brush {
+    if (DevicePerformanceBudget.isConstrained) return SolidColor(MaterialTheme.colorScheme.surface)
     val shimmerColors = listOf(
         MaterialTheme.colorScheme.surface,
         MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),

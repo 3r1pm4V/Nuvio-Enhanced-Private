@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -211,7 +212,7 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
         runtime.BindPlayerRuntimeEffects()
         CompositionLocalProvider(
             LocalLiquidGlassBackdrop provides rememberVideoFrameBackdrop(enabled = !runtime.isMiniPresentation && isLiquidGlassSupported()),
-            LocalPlayerControlGlassEnabled provides playerSettingsUiState.playerControlGlassEnabled,
+            LocalPlayerControlGlassEnabled provides (!DevicePerformanceBudget.isConstrained && playerSettingsUiState.playerControlGlassEnabled),
         ) {
             runtime.RenderPlayerRuntimeUi(
                 partyPanelWidth = partyPanelWidth,

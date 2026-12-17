@@ -1,5 +1,6 @@
 package com.nuvio.app.features.library
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.material.icons.rounded.CalendarMonth
 import com.nuvio.app.core.ui.background.isGlassUiActive
 import com.nuvio.app.core.ui.background.appGlassBackdrop
@@ -91,6 +92,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
@@ -1539,6 +1541,7 @@ private fun CloudLibrarySkeletonRow(
 
 @Composable
 private fun rememberCloudLibrarySkeletonBrush(): Brush {
+    if (DevicePerformanceBudget.isConstrained) return SolidColor(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f))
     val shimmerColors = listOf(
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),

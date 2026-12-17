@@ -121,7 +121,7 @@ object HomeRepository {
             var firstErrorMessage: String? = null
             var publishedOnce = false
             var lastPublishMark = TimeSource.Monotonic.markNow()
-            val fetchPermits = Semaphore(if (DevicePerformanceBudget.isConstrained) 3 else HOME_CATALOG_MAX_CONCURRENT_FETCHES)
+            val fetchPermits = Semaphore(if (DevicePerformanceBudget.isConstrained) 2 else HOME_CATALOG_MAX_CONCURRENT_FETCHES)
             val completions = Channel<Pair<HomeCatalogDefinition, Result<HomeCatalogSection>>>(Channel.UNLIMITED)
 
             prioritizedRequests.forEach { request ->
@@ -151,7 +151,7 @@ object HomeRepository {
                 lastErrorMessage = firstErrorMessage
                 if (
                     !publishedOnce ||
-                    lastPublishMark.elapsedNow().inWholeMilliseconds >= HOME_CATALOG_PUBLISH_THROTTLE_MS ||
+                    lastPublishMark.elapsedNow().inWholeMilliseconds >= (if (DevicePerformanceBudget.isConstrained) 600L else HOME_CATALOG_PUBLISH_THROTTLE_MS) ||
                     (heroSourcesResolved && !heroSourcesPublished)
                 ) {
                     publishedOnce = true
@@ -496,7 +496,7 @@ object HomeRepository {
         collections
             .flatMap { collection -> collection.folders }
             .flatMap { folder -> folder.resolvedSources }
-            .take(HOME_COLLECTION_HERO_SOURCE_LIMIT)
+            .take(if (DevicePerformanceBudget.isConstrained) 2 else HOME_COLLECTION_HERO_SOURCE_LIMIT)
 
     private suspend fun CollectionSource.resolveCollectionHeroItems(
         addons: List<ManagedAddon>,

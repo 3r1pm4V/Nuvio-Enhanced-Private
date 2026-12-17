@@ -113,7 +113,7 @@ internal fun AppEnvironment(
     val reducedMotion by ThemeSettingsRepository.reducedMotion.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalReducedMotion provides (reducedMotion || DevicePerformanceBudget.isConstrained)) {
         NuvioTheme(appTheme = selectedTheme, amoled = amoledEnabled, customThemeColors = customThemeColors) {
-            if (drawAppBackground) {
+            if (drawAppBackground && !DevicePerformanceBudget.isConstrained) {
                 AppBackgroundHost {
                     content()
                 }

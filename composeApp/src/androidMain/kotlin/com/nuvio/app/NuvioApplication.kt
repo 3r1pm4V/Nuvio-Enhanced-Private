@@ -72,10 +72,13 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                         cacheStrategy = { CacheControlCacheStrategy() },
                     ),
                 )
-                if (Build.VERSION.SDK_INT >= 28) {
-                    add(AnimatedImageDecoder.Factory())
-                } else {
-                    add(GifDecoder.Factory())
+                // Keep artwork static on constrained devices; BitmapFactory can decode a GIF's first frame.
+                if (!constrained) {
+                    if (Build.VERSION.SDK_INT >= 28) {
+                        add(AnimatedImageDecoder.Factory())
+                    } else {
+                        add(GifDecoder.Factory())
+                    }
                 }
             }
             .build()

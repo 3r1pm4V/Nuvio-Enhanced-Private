@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.runtime.collectAsState
 import com.nuvio.app.core.ui.NativeTabBridge
 import androidx.compose.foundation.layout.Box
@@ -94,7 +95,8 @@ internal fun MainTabsDestination(
         }
         val tabsRouteActive = rootRouteActive
         val navBarScrollState = rememberNuvioNavBarScrollState()
-        val navBarStyleSetting by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
+        val storedNavBarStyle by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
+        val navBarStyleSetting = if (DevicePerformanceBudget.isConstrained) NavBarStyle.CLASSIC else storedNavBarStyle
         val navBarGlowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
         val navBarPosition by ThemeSettingsRepository.navBarPosition.collectAsStateWithLifecycle()
         val navBarGlass by ThemeSettingsRepository.navBarGlass.collectAsStateWithLifecycle()
@@ -373,7 +375,8 @@ internal fun BoxScope.SettingsRouteNavigationBar(
     onAddProfileRequested: () -> Unit,
     onBottomOverlayChanged: (Dp) -> Unit,
 ) {
-    val style by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
+    val storedStyle by remember { ThemeSettingsRepository.navBarStyle }.collectAsStateWithLifecycle()
+    val style = if (DevicePerformanceBudget.isConstrained) NavBarStyle.CLASSIC else storedStyle
     val glowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
     val position by ThemeSettingsRepository.navBarPosition.collectAsStateWithLifecycle()
     val glass by ThemeSettingsRepository.navBarGlass.collectAsStateWithLifecycle()

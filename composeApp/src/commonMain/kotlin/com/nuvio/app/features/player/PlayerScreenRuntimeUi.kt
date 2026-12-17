@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import com.nuvio.app.features.watching.application.WatchingState
 import com.nuvio.app.features.home.MetaPreview
 import androidx.compose.animation.AnimatedVisibility
@@ -496,7 +497,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
     val isInPip = rememberIsInPictureInPicture()
     val seekPreview = rememberSeekPreviewController(
         url = activePlaybackSourceUrl?.takeIf {
-            playerSettingsUiState.seekPreviewEnabled &&
+            !DevicePerformanceBudget.isConstrained && playerSettingsUiState.seekPreviewEnabled &&
                 !isLiveTvPlayback &&
                 activeTorrentInfoHash == null
         },

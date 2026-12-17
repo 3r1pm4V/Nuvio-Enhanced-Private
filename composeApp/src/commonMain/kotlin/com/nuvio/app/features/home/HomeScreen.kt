@@ -188,7 +188,7 @@ fun HomeScreen(
     ScreenActivityEffect(scrollToTopRequests) { active ->
         if (!active) return@ScreenActivityEffect
         scrollToTopRequests.collect {
-            homeListState.animateScrollToItem(0)
+            if (DevicePerformanceBudget.isConstrained) homeListState.scrollToItem(0) else homeListState.animateScrollToItem(0)
         }
     }
 
@@ -750,7 +750,7 @@ fun HomeScreen(
             }
 
             val todayIsoDate = CurrentDateProvider.todayIsoDate()
-            val semaphore = Semaphore(if (DevicePerformanceBudget.isConstrained) 2 else NEXT_UP_RESOLUTION_CONCURRENCY)
+            val semaphore = Semaphore(if (DevicePerformanceBudget.isConstrained) 1 else NEXT_UP_RESOLUTION_CONCURRENCY)
             val freshResults = mutableMapOf<String, Pair<Long, ContinueWatchingItem>>()
             val processedFreshContentIds = mutableSetOf<String>()
 
@@ -1025,7 +1025,7 @@ fun HomeScreen(
         }
 
         val heroStretchState = rememberHeroStretchState(homeListState)
-        val heroStretchModifier = if (showHeroSlot) {
+        val heroStretchModifier = if (showHeroSlot && !DevicePerformanceBudget.isConstrained) {
             Modifier.nestedScroll(heroStretchState.nestedScrollConnection)
         } else {
             Modifier
@@ -1046,7 +1046,10 @@ fun HomeScreen(
             ) {
                 if (showHeroSlot) {
                     item(key = "home_hero", contentType = "hero") {
-                        val homeHeroState = rememberHomeHeroState(homeUiState.heroItems)
+                        val heroItems = remember(homeUiState.heroItems) {
+                            if (DevicePerformanceBudget.isConstrained) homeUiState.heroItems.take(1) else homeUiState.heroItems
+                        }
+                        val homeHeroState = rememberHomeHeroState(heroItems)
                         Crossfade(
                             targetState = showHeroSkeleton,
                             modifier = Modifier.nuvioHorizontalScrollBleed(LocalVerticalBarPadding.current),
@@ -1068,7 +1071,7 @@ fun HomeScreen(
                                     mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                                     heroStyle = homeSettingsUiState.heroStyle,
                                     listState = homeListState,
-                                    stretchPx = { heroStretchState.stretchPx },
+                                    stretchPx = { if (DevicePerformanceBudget.isConstrained) 0f else heroStretchState.stretchPx },
                                     // animateCollectionGifs doubles as "Home is the visible route" — it already
                                     // turns false whenever a screen (like Details) is pushed on top of it, which
                                     // is also exactly when hero trailer playback must stop, not just pause.

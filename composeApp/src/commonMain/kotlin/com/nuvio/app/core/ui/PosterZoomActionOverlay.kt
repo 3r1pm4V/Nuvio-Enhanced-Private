@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -182,8 +183,14 @@ fun NuvioPosterZoomActionOverlay(
 
     LaunchedEffect(slotBounds != null, phase) {
         if (slotBounds == null || phase != PosterZoomPhase.Open) return@LaunchedEffect
-        lifted = source?.lift() == true
+        lifted = !DevicePerformanceBudget.isConstrained && source?.lift() == true
         showFallback = !lifted
+        if (DevicePerformanceBudget.isConstrained) {
+            scrim.snapTo(1f)
+            zoom.snapTo(1f)
+            menu.snapTo(1f)
+            return@LaunchedEffect
+        }
         launch { scrim.animateTo(1f, tween(durationMillis = 260, easing = NuvioTokens.Motion.standard)) }
         launch { zoom.animateTo(1f, PosterZoomExpandSpring) }
         launch {
@@ -196,6 +203,11 @@ fun NuvioPosterZoomActionOverlay(
         if (phase != PosterZoomPhase.Open) return
         returnBounds = source?.bounds
         phase = PosterZoomPhase.Closing
+        if (DevicePerformanceBudget.isConstrained) {
+            currentOnDismissed()
+            afterClose?.invoke()
+            return
+        }
         scope.launch {
             coroutineScope {
                 launch { menu.animateTo(0f, tween(durationMillis = 140)) }
@@ -212,7 +224,7 @@ fun NuvioPosterZoomActionOverlay(
 
     fun select(action: PosterZoomOverlayAction) {
         if (phase != PosterZoomPhase.Open) return
-        if (action.exitAnimation == PosterZoomOverlayExitAnimation.DISINTEGRATE) {
+        if (!DevicePerformanceBudget.isConstrained && action.exitAnimation == PosterZoomOverlayExitAnimation.DISINTEGRATE) {
             phase = PosterZoomPhase.Disintegrating
             destructiveAction = action
             hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)

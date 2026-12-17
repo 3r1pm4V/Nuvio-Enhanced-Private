@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.MutableTransitionState
@@ -1629,7 +1630,7 @@ internal fun MainAppContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
-                        if (selectedPosterActionTarget != null || selectedContinueWatchingZoomAnchor != null) {
+                        if (!DevicePerformanceBudget.isConstrained && (selectedPosterActionTarget != null || selectedContinueWatchingZoomAnchor != null)) {
                             Modifier.nuvioBackdropSource(posterOverlayBackdrop)
                         } else {
                             Modifier

@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import com.nuvio.app.core.performance.DevicePerformanceBudget
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
@@ -52,7 +53,7 @@ internal fun PosterRowImagePrefetchEffect(
     state: LazyListState,
     targets: List<PosterPrefetchTarget?>,
 ) {
-    if (targets.isEmpty() || !LocalScreenActive.current) return
+    if (DevicePerformanceBudget.isConstrained || targets.isEmpty() || !LocalScreenActive.current) return
     val aheadCount = if (LocalReducedMotion.current) 2 else ShelfImagePrefetchAheadCount
     val platformContext = LocalPlatformContext.current
     val density = LocalDensity.current
