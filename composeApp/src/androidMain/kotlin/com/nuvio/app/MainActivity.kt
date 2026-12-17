@@ -125,6 +125,7 @@ open class MainActivity : AppCompatActivity() {
         AddonStorage.initialize(applicationContext)
         AuthStorage.initialize(applicationContext)
         ServerConfigurationStorage.initialize(applicationContext)
+        com.nuvio.app.features.cloudstream.Cs3HistoryConfigStorage.initialize(applicationContext)
         LibraryStorage.initialize(applicationContext)
         LiveTvStorage.initialize(applicationContext)
         AppFileCache.initialize(applicationContext)
