@@ -15,7 +15,7 @@
 
 | Nền tảng | Commit HEAD đã push | GitHub Actions | Artifact |
 | --- | --- | --- | --- |
-| Android 4.4.0 | `2b15375e516f151a27a003d91bc48c82ddd32b6c` | [49993163092](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092) — in progress | Chờ CI |
+| Android 4.4.0 | `2b15375e516f151a27a003d91bc48c82ddd32b6c` | [49993163092](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092) — success | [ARM64 ZIP](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092/artifacts/17089340440) |
 | Windows 0.9.0 | `cf03cd0ee91837ab4f1cc655a51f856360847601` | [49993395053](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49993395053) — in progress | Chờ CI |
 
 - [x] Android: Settings → Advanced → Device performance, Auto/Lite/Balanced/Performance (lưu SharedPreferences, hiệu lực sau khởi động lại process); RAM ≤4 GiB hoặc low-RAM bắt buộc Lite, Auto 4–6 GiB Balanced, >6 GiB Performance; RAM không xác định giữ mặc định Performance. Coil memory cap Lite 64 MiB/12%, Balanced 96 MiB/16%; disk cache 180 MiB cho Lite/Balanced; giới hạn mpv 32/48/64 MiB mỗi chiều (API cũ giữ giới hạn), Ash Swarm 2500/8000/26000 hạt theo profile/API, blur realtime chỉ Performance/API 31+. Giữ toàn bộ CS3 DEX, signing, applicationId, backend; đã thêm test policy, chờ CI.
@@ -357,3 +357,6 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 
 
 - [x] Android 4.3.10 replacement CI 49987012006 (646a607cd3c87b1e37b030853b99087aa35592da) success: isolated RAM/GPU tests, stable signing verification, APK build and standalone ABI checks all passed. [ARM64 artifact 17085926221](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49987012006/artifacts/17085926221), ZIP 64264938 bytes (~61.29 MiB), +2381 bytes vs 4.3.9; expires 24/12/2026. On-device install, CS3 playback and real RAM/FPS measurements remain pending.
+
+
+- [x] Android 4.4.0 CI [49993163092](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092) success, SHA `2b15375e516f151a27a003d91bc48c82ddd32b6c`: RAM/GPU policy tests, signing verification, signed APK packaging and standalone ABI verification passed. [ARM64 ZIP 17089340440](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092/artifacts/17089340440), 64,274,071 bytes (61.30 MiB), +9,133 bytes vs 4.3.10; expires 24/12/2026. [Size report](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49993163092/artifacts/17089121584). Device validation pending.
