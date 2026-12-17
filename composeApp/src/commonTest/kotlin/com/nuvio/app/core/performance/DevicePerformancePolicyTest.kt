@@ -18,6 +18,18 @@ class DevicePerformancePolicyTest {
         assertFalse(DevicePerformancePolicy.isConstrained(false, -1))
     }
 
+    @Test fun profileSelectionProtectsLowRamAndPreservesHighRam() {
+        val auto = DevicePerformanceMode.AUTO
+        assertEquals(DevicePerformanceMode.LITE, DevicePerformancePolicy.effectiveMode(auto, false, threshold))
+        assertEquals(DevicePerformanceMode.LITE, DevicePerformancePolicy.effectiveMode(DevicePerformanceMode.PERFORMANCE, false, threshold))
+        assertEquals(DevicePerformanceMode.BALANCED, DevicePerformancePolicy.effectiveMode(auto, false, 5 * 1024 * mib))
+        assertEquals(DevicePerformanceMode.PERFORMANCE, DevicePerformancePolicy.effectiveMode(auto, false, 8 * 1024 * mib))
+        assertEquals(DevicePerformanceMode.LITE, DevicePerformancePolicy.effectiveMode(DevicePerformanceMode.LITE, false, 8 * 1024 * mib))
+        assertEquals((48 * mib).toInt(), DevicePerformancePolicy.libmpvCacheBytes(DevicePerformanceMode.BALANCED, 35))
+        assertEquals(96 * mib, DevicePerformancePolicy.imageMemoryCacheBytes(1024 * mib, DevicePerformanceMode.BALANCED))
+        assertEquals(8000, DevicePerformancePolicy.ashSwarmGrainBudget(DevicePerformanceMode.BALANCED, 29))
+    }
+
     @Test fun cacheUsesTwelvePercentUpTo64MiB() {
         assertEquals((128 * mib * 0.12).toLong(), DevicePerformancePolicy.imageMemoryCacheBytes(128 * mib))
         assertEquals(64 * mib, DevicePerformancePolicy.imageMemoryCacheBytes(1024 * mib))

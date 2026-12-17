@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 
 internal actual val ashSwarmMaxGrainBudget: Int
     get() = DevicePerformancePolicy.ashSwarmGrainBudget(
-        DevicePerformanceBudget.isConstrained, Build.VERSION.SDK_INT,
+        DevicePerformanceBudget.effectiveMode, Build.VERSION.SDK_INT,
     )
 
 internal actual class AshSwarmRenderer actual constructor(maxGrains: Int) {

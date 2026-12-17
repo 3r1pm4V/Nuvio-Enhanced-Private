@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
+import com.nuvio.app.core.performance.DevicePerformanceMode
 import com.nuvio.app.core.performance.DevicePerformanceBudget
 import com.nuvio.app.core.performance.DevicePerformancePolicy
 import android.content.ContextWrapper
@@ -3396,9 +3397,9 @@ private fun libmpvCacheBytes(context: Context): Int {
     val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
     val info = ActivityManager.MemoryInfo()
     manager?.getMemoryInfo(info)
-    val constrained = DevicePerformanceBudget.isConstrained ||
-        DevicePerformancePolicy.isConstrained(manager?.isLowRamDevice == true, info.totalMem)
-    return DevicePerformancePolicy.libmpvCacheBytes(constrained, Build.VERSION.SDK_INT)
+    val mode = if (DevicePerformancePolicy.isConstrained(manager?.isLowRamDevice == true, info.totalMem))
+        DevicePerformanceMode.LITE else DevicePerformanceBudget.effectiveMode
+    return DevicePerformancePolicy.libmpvCacheBytes(mode, Build.VERSION.SDK_INT)
 }
 
 private fun Int.logIfMpvError(option: String) {

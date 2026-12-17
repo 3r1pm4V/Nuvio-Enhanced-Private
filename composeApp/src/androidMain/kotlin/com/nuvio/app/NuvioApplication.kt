@@ -18,6 +18,7 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.CachePolicy
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
+import com.nuvio.app.core.performance.DevicePerformanceMode
 import com.nuvio.app.core.performance.DevicePerformanceBudget
 import com.nuvio.app.core.performance.DevicePerformancePolicy
 import com.nuvio.app.core.network.DnsPlatform
@@ -64,17 +65,27 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         DnsPlatform.initialize(this)
     }
 
+    @Synchronized
     private fun updatePerformanceBudget(context: Context) {
+        if (DevicePerformanceBudget.canSelectMode) return
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val info = ActivityManager.MemoryInfo()
         manager?.getMemoryInfo(info)
-        DevicePerformanceBudget.configure(manager?.isLowRamDevice == true, info.totalMem, Build.VERSION.SDK_INT)
+        val preferences = context.applicationContext.getSharedPreferences("device_performance", Context.MODE_PRIVATE)
+        val selected = runCatching {
+            DevicePerformanceMode.valueOf(preferences.getString("mode", "AUTO") ?: "AUTO")
+        }.getOrDefault(DevicePerformanceMode.AUTO)
+        DevicePerformanceBudget.configure(manager?.isLowRamDevice == true, info.totalMem, Build.VERSION.SDK_INT, selected)
+        DevicePerformanceBudget.installPreferenceWriter { mode ->
+            preferences.edit().putString("mode", mode.name).commit()
+        }
     }
 
     override fun newImageLoader(context: Context): ImageLoader {
         // The singleton may be created before Application.onCreate.
         updatePerformanceBudget(context)
-        val constrained = DevicePerformanceBudget.isConstrained
+        val mode = DevicePerformanceBudget.effectiveMode
+        val constrained = mode != DevicePerformanceMode.PERFORMANCE
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val largeHeap = context.applicationInfo.flags and ApplicationInfo.FLAG_LARGE_HEAP != 0
         val heapMiB = if (largeHeap) manager?.largeMemoryClass else manager?.memoryClass
@@ -86,7 +97,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                 if (constrained) {
                     memoryCache {
                         MemoryCache.Builder()
-                            .maxSizeBytes(DevicePerformancePolicy.imageMemoryCacheBytes(heapBytes))
+                            .maxSizeBytes(DevicePerformancePolicy.imageMemoryCacheBytes(heapBytes, mode))
                             .build()
                     }
                     diskCache {

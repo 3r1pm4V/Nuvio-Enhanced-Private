@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import com.nuvio.app.core.performance.DevicePerformanceBudget
+import com.nuvio.app.core.performance.DevicePerformanceMode
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,6 +80,29 @@ internal fun LazyListScope.advancedSettingsContent(
     rememberLastProfileEnabled: Boolean,
     onDebugLogsClick: () -> Unit,
 ) {
+    if (DevicePerformanceBudget.canSelectMode) {
+        item {
+            var selected by remember { mutableStateOf(DevicePerformanceBudget.selectedMode) }
+            var failed by remember { mutableStateOf(false) }
+            SettingsSection(title = "Device performance", isTablet = isTablet) {
+                SettingsGroup(isTablet = isTablet) {
+                    Text(
+                        "Active: ${DevicePerformanceBudget.effectiveMode.name}. Changes apply after restarting the app. Devices with up to 4 GiB RAM always use Lite.",
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    DevicePerformanceMode.entries.forEach { mode ->
+                        TextButton(onClick = {
+                            failed = !DevicePerformanceBudget.saveMode(mode)
+                            if (!failed) selected = mode
+                        }) {
+                            Text((if (selected == mode) "✓ " else "") + mode.name)
+                        }
+                    }
+                    if (failed) Text("Could not save performance mode.", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+    }
     item {
         SettingsSection(
             title = stringResource(Res.string.settings_advanced_section_startup),
