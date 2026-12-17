@@ -22,9 +22,9 @@
 - [x] Windows: cache tìm kiếm catalog trong RAM 48 mục/30 giây, cache chỉ kết quả có dữ liệu, không cache link phát; UI retry tải chi tiết, mô tả title, và tìm title thay thế từ provider đang bật khi resolve thất bại. So khớp duy nhất title/year/type, season+episode rõ ràng (không inferred); người dùng xác nhận provider trước khi resolve. Không đổi extractor, không hỗ trợ embed-only hay vượt kiểm soát truy cập; test LRU/TTL và so khớp thay thế.
 - [x] CI 4.4.0 và 0.9.0: cả hai success; xem run/artifact ở bảng trên và nhật ký bên dưới.
 - [x] ROG Phone 7 — Android 4.4.0, Lite: người dùng báo ổn, 4/12 checklist (4 mục ROG 7), ngày 17/12/2026. Chưa có số đo RAM/FPS hoặc chi tiết từng mục.
-- [ ] Mi Pad 4 (Auto Lite): 0/4 mục, chờ báo cáo người dùng.
+- [ ] Mi Pad 4 — Android 4.4.0, Lite: người dùng báo hiệu năng ổn (17/12/2026), nhưng phim từ lịch sử CS3 đồng bộ không phát được dù đã cài plugin. Chưa xác nhận từng mục checklist; kiểm tra phát trực tiếp bằng tìm kiếm cùng plugin để tách lỗi runtime khỏi lịch sử.
 - [ ] Windows 0.9.0: 0/4 mục, chờ báo cáo người dùng.
-- Tiến độ kiểm thử thiết bị: 4/12 (33,3%), theo người dùng; không đồng nghĩa mọi provider đã xác nhận.
+- Tiến độ: 4/12 đã xác nhận theo báo cáo ROG 7; Mi Pad 4 báo hiệu năng ổn, có lỗi resume đồng bộ CS3, chưa xác nhận từng mục; Windows chưa báo cáo.
 - [ ] Chưa hoàn tất: ghi hai chiều lịch sử CS3 Windows → Android cần liên kết định danh gốc và cập nhật native progress dựa trên timestamp thật, tránh ghi đè tập hoặc tiến trình cũ. Giữ sync hiển thị hiện tại; không tự bật upload từ Windows.
 - [ ] Chưa xác nhận KKPhim/NguonC playback thật; chưa port OPhim/Phim Đỉnh Cao/Siêu Tầm Phim. Không có thêm dữ liệu về quyền nội dung/API. Không tuyên bố giảm kích thước APK, RAM hoặc độ trễ khi chưa đo.
 - Bản CI thành công gần nhất: [Android 4.3.10 ARM64](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/49987012006/artifacts/17085926221), [Windows 0.8.8](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49985895211/artifacts/17085915190).
@@ -366,3 +366,9 @@ Kiến trúc Kotlin Multiplatform + Compose Desktop, QuickJS cho Nuvio JS, libmp
 
 
 - [x] Windows 0.9.0 CI [49993395053](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49993395053) success, SHA `cf03cd0ee91837ab4f1cc655a51f856360847601`, job 154102175835: CS3/JVM tests, MSI packaging and verification passed. [Windows x64 ZIP 17088792282](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49993395053/artifacts/17088792282), 214,845,608 bytes (204.89 MiB), +20,561 bytes vs 0.8.8; expires 31/12/2026. [Test results](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/49993395053/artifacts/17088217687). Runtime playback and resume validation pending; Windows→Android CS3 history writeback not implemented.
+
+
+## 17/12/2026 — Mi Pad 4: lịch sử CS3 hiển thị nhưng không phát
+- [x] User reports acceptable operation on Mi Pad 4 on Android 4.4.0, but synced CS3 entry cannot play even with plugin installed.
+- [x] Verified current Android `Cs3PrivateHistoryModels.kt`: `displayItem()` creates display-only `cs3history:` hashes; `mergeCs3HistoryItems()` retains local playable routes if present, otherwise displays remote rows, without reconstructing native plugin routes. History contains title/provider/episode/position but no executable locator. This explains why installing a plugin alone cannot restore a remote route; check manual playback and exact error to distinguish additional runtime issue.
+- [ ] Plan Android 4.5.0: match verified locally installed provider and exact title/season/episode, user confirms ambiguous matches; reconstruct local route from fresh metadata; resume confirmed position and only update true native progress after playback. Preserve keys, original progress, and backend; no stream URL/credential syncing. Test with authorized media and across two Android devices. No code/build triggered by this report.
