@@ -84,6 +84,7 @@ internal fun Cs3AndroidHistoryResumeDialog(
     val candidate = result?.getOrNull()
     val coroutineScope = rememberCoroutineScope()
     var binding by remember(row, scope) { mutableStateOf(false) }
+    var keepExistingLink by remember(row, scope, retry) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(row.title) },
@@ -124,12 +125,16 @@ internal fun Cs3AndroidHistoryResumeDialog(
                     binding = true
                     coroutineScope.launch {
                         try {
-                            val bound = withContext(Dispatchers.Default) {
-                                Cs3HistorySync.activeScope(profileId) == scope &&
-                                    CloudStreamSessionRoutes.bindHistory(candidate.token, scope, candidate.parentId, candidate.videoId,
-                                        row.title_key, row.episode_key)
+                            val outcome = withContext(Dispatchers.Default) {
+                                if (Cs3HistorySync.activeScope(profileId) != scope)
+                                    CloudStreamSessionRoutes.HistoryBindResult.FAILED
+                                else CloudStreamSessionRoutes.bindHistoryResult(candidate.token, scope, candidate.parentId, candidate.videoId,
+                                    row.title_key, row.episode_key)
                             }
-                            if (!bound) {
+                            if (outcome == CloudStreamSessionRoutes.HistoryBindResult.CONFLICT && !keepExistingLink) {
+                                keepExistingLink = true
+                                error = "This source already has a different history link. You can resume from this saved position while keeping its existing link."
+                            } else if (outcome == CloudStreamSessionRoutes.HistoryBindResult.FAILED) {
                                 error = "Could not securely link the history to this source."
                             } else if (Cs3HistorySync.activeScope(profileId) != scope ||
                                 CloudStreamSessionRoutes.sessionToken() != candidate.token ||
@@ -139,14 +144,14 @@ internal fun Cs3AndroidHistoryResumeDialog(
                             } else {
                                 val local = WatchProgressRepository.progressForVideo(candidate.videoId, candidate.parentId)
                                     ?.takeIf { it.videoId == candidate.videoId && it.parentMetaId == candidate.parentId && it.lastUpdatedEpochMs > row.last_watched }
-                                val position = local?.lastPositionMs ?: row.position_ms
+                                val position = if (keepExistingLink) row.position_ms else local?.lastPositionMs ?: row.position_ms
                                 onResume(row.displayItem().copy(parentMetaId = candidate.parentId, videoId = candidate.videoId,
                                     resumePositionMs = position, resumeProgressFraction = null))
                             }
                         } finally { binding = false }
                     }
                 }
-            }) { Text("Confirm & resume") }
+            }) { Text(if (keepExistingLink) "Resume with existing link" else "Confirm & resume") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
     )

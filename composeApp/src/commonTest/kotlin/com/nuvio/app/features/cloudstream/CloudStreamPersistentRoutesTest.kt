@@ -66,6 +66,11 @@ class CloudStreamPersistentRoutesTest {
             assertEquals(titleKey to episodeKey, routes.historyKeys(scope, id, video))
             assertFalse(routes.bindHistory(oldToken, scope, id, video, titleKey, episodeKey))
             assertFalse(routes.bindHistory(routes.sessionToken(), scope, id, video, titleKey, "d".repeat(64)))
+            assertEquals(CloudStreamSessionRoutes.HistoryBindResult.CONFLICT,
+                routes.bindHistoryResult(routes.sessionToken(), scope, id, video, titleKey, "d".repeat(64)))
+            assertEquals(CloudStreamSessionRoutes.HistoryBindResult.FAILED,
+                routes.bindHistoryResult(oldToken, scope, id, video, titleKey, episodeKey))
+            assertEquals(titleKey to episodeKey, routes.historyKeys(scope, id, video))
             assertEquals(id, routes.register("provider", "title"))
             assertEquals(titleKey to episodeKey, routes.historyKeys(scope, id, video))
         } finally { routes.clear() }

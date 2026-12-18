@@ -107,25 +107,35 @@ internal object CloudStreamSessionRoutes {
 
     // Bind only a locally resolved, user-confirmed route to an existing history row.
     // The alias carries hashes, not provider payloads, and stays scoped to its account/profile.
+    enum class HistoryBindResult { BOUND, CONFLICT, FAILED }
+
     fun bindHistory(expectedToken: String, scope: String, parentId: String, videoId: String,
-                    titleKey: String, episodeKey: String): Boolean = synchronized(lock) {
-        if (token != expectedToken || !writable || listOf(scope, titleKey, episodeKey).any { !Regex("[0-9a-f]{64}").matches(it) }) return@synchronized false
-        val parent = snapshot.entries[parentId] ?: return@synchronized false
-        val video = snapshot.entries[videoId] ?: return@synchronized false
-        if (parent.playbackOnly || (videoId != parentId && (!video.playbackOnly || video.parentId != parentId || video.providerId != parent.providerId))) return@synchronized false
-        if (parent.historyScope == scope && parent.historyTitleKey != null && parent.historyTitleKey != titleKey) return@synchronized false
-        if (video.historyScope == scope && video.historyEpisodeKey != null && video.historyEpisodeKey != episodeKey) return@synchronized false
+                    titleKey: String, episodeKey: String): Boolean =
+        bindHistoryResult(expectedToken, scope, parentId, videoId, titleKey, episodeKey) == HistoryBindResult.BOUND
+
+    fun bindHistoryResult(expectedToken: String, scope: String, parentId: String, videoId: String,
+                    titleKey: String, episodeKey: String): HistoryBindResult = synchronized(lock) {
+        if (token != expectedToken || profile == null || !writable || listOf(scope, titleKey, episodeKey).any { !Regex("[0-9a-f]{64}").matches(it) }) return@synchronized HistoryBindResult.FAILED
+        val parent = snapshot.entries[parentId] ?: return@synchronized HistoryBindResult.FAILED
+        val video = snapshot.entries[videoId] ?: return@synchronized HistoryBindResult.FAILED
+        if (parent.playbackOnly || (videoId != parentId && (!video.playbackOnly || video.parentId != parentId || video.providerId != parent.providerId))) return@synchronized HistoryBindResult.FAILED
+        if (parent.historyScope == scope && parent.historyTitleKey != null && parent.historyTitleKey != titleKey) return@synchronized HistoryBindResult.CONFLICT
+        if (video.historyScope == scope && video.historyEpisodeKey != null && video.historyEpisodeKey != episodeKey) return@synchronized HistoryBindResult.CONFLICT
         val updated = LinkedHashMap(snapshot.entries)
         updated[parentId] = parent.copy(historyScope = scope, historyTitleKey = titleKey,
             historyEpisodeKey = if (videoId == parentId) episodeKey else null)
         if (videoId != parentId) updated[videoId] = video.copy(historyScope = scope, historyTitleKey = titleKey, historyEpisodeKey = episodeKey)
         val next = snapshot.copy(entries = updated)
         val payload = json.encodeToString(next)
-        val activeProfile = profile ?: return@synchronized false
-        if (payload.encodeToByteArray().size > MAX_PAYLOAD_BYTES) return@synchronized false
-        if (runCatching { saveSnapshot(activeProfile, payload) }.isFailure) return@synchronized false
+        val activeProfile = profile ?: return@synchronized HistoryBindResult.FAILED
+        if (payload.encodeToByteArray().size > MAX_PAYLOAD_BYTES) return@synchronized HistoryBindResult.FAILED
+        if (runCatching { saveSnapshot(activeProfile, payload) }.isFailure) return@synchronized HistoryBindResult.FAILED
         snapshot = next
-        true
+        // Binding changes metadata only; preserve a currently verified episode payload.
+        freshEpisodes[videoId]?.let { fresh ->
+            if (fresh.entry == video) freshEpisodes[videoId] = fresh.copy(entry = updated.getValue(videoId))
+        }
+        HistoryBindResult.BOUND
     }
 
     fun historyKeys(scope: String?, parentId: String, videoId: String): Pair<String?, String?> = synchronized(lock) {
