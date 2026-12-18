@@ -1,6 +1,15 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Android 4.7.0 / Windows 1.2.0 — 18/12/2026 — bidirectional CS3 history
+- User evidence: Android shows legacy NguonC S1E23 at 8m12s and raw cs3port:kkphim card; Windows plays KKPhim S1E23 at 9m15s/43m24s. Native progress reaches Android but private history is stale; exact persistence of 9m15s not yet verified.
+- [x] Windows: export safe metadata and deterministic provider-specific hashed IDs for standalone valid ported movie/episode progress, plus confirmed existing Android bindings. Push permits new rows; existing timestamp/identity guards remain. No raw stream URLs shared.
+- [x] Android: hide desktop-only raw routes from Continue Watching UI (no record deletion), display private history metadata, group exact title/type/season/episode visually with source/position chooser, newest first. Existing scoped resume confirmation preserved. Added regression tests on both branches.
+- [x] No new SQL migration, signing/DEX rules/backend untouched. NguonC direct playback deferred. Different episode/title keys are not merged destructively.
+- Android SHA `5ebcade8e5e13df9ccc562396aa10b367077e1eb`, [run 50212689220](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50212689220) in progress; APK artifact pending.
+- Windows SHA `62f4e177c5941898766c48b223039cf6a6a4b2fe`, [run 50212682247](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50212682247) in progress; MSI artifact pending.
+- [ ] Verify builds and record actual artifact IDs; install over current versions. Test Windows -> Android existing episode, next episode, new title and restart; reverse direction; verify newest timestamp, source choice, artwork, no raw card, no duplicate visible card for same episode. Different seasons/episodes remain separate. Android host tests have unrelated stale sources; CI status and runtime pending.
+
 ## Đọc trước khi tiếp tục (kể cả sau compact)
 - Đọc file này từ GitHub: https://github.com/3r1pm4V/Nuvio-Enhanced-Private/blob/project-tracking/TODO.md
 - Kiểm tra trạng thái thực tế của branch, commit, Actions và artifact; thông tin trạng thái có thể thay đổi kể từ lần cập nhật.
