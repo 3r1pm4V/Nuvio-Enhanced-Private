@@ -11,6 +11,13 @@
 - File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
 
 
+## 18/12/2026 — Windows provider research (after 1.0.1 device feedback)
+- User reports 1.0.1 generally OK; NguonC video still fails. Do not regress KKPhim.
+- [x] Opened original [Sodium/Lunos manifest](https://gitlab.iplusus.com/sodium/lunos/raw/branch/movie/plugins.json) in browser and parsed exactly 62 entries (60 content + 1DPI/1Sync). KKPhim v26, NguonC v32, VSMOV v19, Danet v2, ViCDN v7. Upstream movie branch at observed short SHA 4284603dfe contains released CS3 binaries and JSON, no Kotlin or LICENSE at root; other branches not verified (browser timed out). Source-port consent user-reported; ask maintainer for Kotlin source and licensed/authorized playback sample.
+- [x] Compared desktop NguonC adapter with a separate historical [CS3 source](https://github.com/hoanngothanh/cloudstream-dev-plugins/tree/main/PhimNguonCProvider): matching JSON model for metadata/episode items, m3u8 and embed fields. NOT original Sodium implementation; actual response and playback authorization unknown. Desktop only accepts direct supported HTTPS; error alone does not establish cause. No new code or build.
+- [ ] Evaluate VSMOV as API metadata candidate: third-party projects document structured API, independent playback/authorization unverified. OPhim has independent JSON API documentation but is absent from the 62-entry upstream manifest. Danet is a licensed commercial service, require official integration access. Other named providers not verified as public/authorized API providers; do not infer API from manifest apiVersion=1 (CloudStream plugin ABI).
+- [ ] For NguonC, add safe diagnostic counters for matching server/episode and direct/unsupported/missing source fields using authorized test fixture, then adapt documented playback only. No embed extraction or access-control bypass. Keep Android unchanged.
+
 ## Windows 1.0.1 — 18/12/2026
 - [x] User device test 1.0.0: KKPhim playback, next episode and player episode list now work; NguonC Biệt Đội Tàng Hình E23 still no supported direct HTTPS source; Continue Watching has four cards for same S1E23, with differing poster/time.
 - [x] Version correction CI 50200181880 passed; [1.0.0 artifact](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50200181880/artifacts/17184137397).
