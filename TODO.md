@@ -1,6 +1,16 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.4.0 — 18/12/2026 — Focused native providers
+- User requests dropping SkyStream compatibility from current Windows builds and focusing only on KKPhim stability and NguonC.
+- [x] Remove SkyStream registry/catalog/runtime and packaging from active desktop build; previously imported data is not deleted, and prior code remains in Git history. Keep built-in providers and private history sync.
+- [x] KKPhim: re-fetch details during resolution, validate identifiers and episode matches, deduplicate identical direct HTTPS URLs, retain distinct server variants.
+- [x] NguonC: accept explicit direct HTTPS HLS fields `m3u8` / `link_m3u8`; preserve rejection of embed-only or restricted media. Alias coverage is synthetic, not verified on the live provider. No access-control bypass.
+- [x] Add synthetic regression tests for stale/rotated KKPhim URL, duplicate sources and NguonC fields. Keep CI packaged-launcher probe.
+- [x] Set Windows version 1.4.0 (70); pushed fast-forward SHA `4e7d73fc56e097566633821aaa8e5ba92fd8b28f`. [Windows run 50234190274](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50234190274) pending; artifact not yet available.
+- [ ] Verify CI/MSI and authorized media playback: KKPhim search/resume/episodes/next episode; NguonC direct links where available, clear unsupported status otherwise. Actual NguonC playback not confirmed.
+- Android 4.7.1 untouched; no signing, backend configuration, or database migration changes.
+
 ## Windows 1.3.3 — 18/12/2026 — CS3 playback metadata
 - Windows 1.3.2 build succeeded, [MSI 17196273403](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50227596281/artifacts/17196273403), 289,340,691 bytes ZIP. User reports imported NguonC and another plugin can get to player, but server reports HTTP 403 Forbidden. This establishes playback attempt, not authorized stream availability or exact cause.
 - [x] Fix general SkyStream adapter HTTP metadata bug: case-insensitive deduplication, preserve explicit values instead of overwriting with separate referer field, reject invalid control characters and non-string headers. Synthetic regression tests with example.invalid only. No access-control bypass or source-specific changes.
