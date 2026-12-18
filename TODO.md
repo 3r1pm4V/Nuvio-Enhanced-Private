@@ -1,6 +1,13 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.3.2 — 18/12/2026 — CS3 repository install
+- User confirms Windows repository JSON/catalog loads, but catalog lacked install controls; previous 1.3.1 only supported manually importing a local .cs3. User did not yet confirm playback via SkyStream.
+- [x] Add Install/Update/Uninstall per repository plugin row, show installed version, re-fetch matching catalog metadata before confirmation, explicit trust dialog; bounded HTTPS-only download, verify declared SHA-256 and CS3 archive, then register via scoped Windows engine. Installed provider identity stable across catalog version updates if provider name remains unchanged. Manual imports remain available; removing repository does not uninstall packages.
+- [x] Windows 1.3.1 CI succeeded including mandatory packaged-launcher and bundled-JVM probe. [MSI 17194813724](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50224224146/artifacts/17194813724), 289,312,043 bytes ZIP. User confirms catalog visible, not full playback.
+- Windows 1.3.2 SHA `0f8d25eb0447e5645368c0ad8881f1a4ab331d2d`, [run 50227596281](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50227596281) in progress at recording. MSI pending. Android 4.7.1 frozen.
+- [ ] Verify build, select trusted repository plugin and confirm installation, enable in Search, search/authorized playback, restart and uninstall. Imported provider cross-device progress and plugin auto-restore remain out of scope.
+
 ## Windows 1.3.1 — 18/12/2026 — launcher repair
 - User screenshot: Windows 1.3.0 NuvioEnhanced.exe reports "Failed to launch JVM" before application UI. Exact root cause not yet established. Previous CI packaged MSI but did not launch the MSI's executable.
 - [x] Restore pre-1.3.0 jpackage app-resource layout; package pinned SkyStream JARs and sidecar JRE as a single SHA-256-verified classpath ZIP, extract lazily with lock and path validation into user cache. Keep built-in providers and backend unchanged.
