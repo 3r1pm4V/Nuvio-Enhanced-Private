@@ -1,6 +1,11 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## NguonC API sample — 18/12/2026
+- User supplied saved JSON response for Biệt Đội Tàng Hình, slug `biet-doi-tang-hinh`. Offline inspection confirmed root `status/movie`, one server `Lồng Tiếng #1`, 30 numbered episodes, each containing name, slug and embed only. No `m3u8` or `link_m3u8` fields; four StreamC embed hostnames. Confirms native direct-only adapter's embed-only result on this title; not an endpoint/episode parsing issue. Raw URLs/hashes not copied to repo.
+- Proposed next step: provider-supported embedded playback in an isolated WebView2 host, separate from privileged local player controls. Keep direct libmpv path and existing history; browser playback progress/seek only via an authorized/documented player API, otherwise manual. No source decryption, control bypass, or third-party script execution in the local player bridge. No desktop code/build changes in this evidence review.
+
+
 ## Windows 1.5.1 — 18/12/2026 — standard HLS player verification
 - User requests complete native HLS and StreamC encrypted playback. Found CS3 HLS metadata was discarded when mapping direct source to PlayerLaunch and when resolving subsequent episodes to StreamItem.
 - [x] Preserve source `isHls` as streamType "hls" on both paths, keep headers, subtitles, resume and existing session identity. Added mapping regression tests. KKPhim and NguonC adapter behavior unchanged; Android branch unchanged.
