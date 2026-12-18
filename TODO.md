@@ -6,7 +6,9 @@
 - [x] Search and provider resolution use imported packages only after explicit trust and enablement; existing player accepts direct HTTPS non-DRM sources. Local hashed history identity; new providers do not yet support cross-device writeback. No automatic execution of synced plugins or browser challenge handling.
 - [x] MSI packaging includes pinned engine JARs, runtime and GPL license/source notice. Android, signing and Supabase untouched. User requested production integration without separate manual test round; existing CI remains intact.
 - Windows SHA `e9f262598152d4160a07ed1df97ac8402baae8c4`, [run 50220554116](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50220554116) queued when recorded; artifact and runtime compatibility pending.
-- [ ] Record MSI artifact after CI; fix actionable build failures if any.
+- [x] Run 50220554116 failed in SkyStream resource packaging before Kotlin compilation: sparse checkout did not materialize engine JARs. Fixed by extracting the pinned commit tree directly via git archive and validating expected 67 JAR containers. Follow-up SHA `99887a9f4187a42e6eafea893f34d5e41b19834a`, [run 50221171266](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50221171266) in progress at recording. Same version 1.3.0.
+- [ ] Record MSI artifact after CI; subsequent compilation and runtime still unverified.
+- Android latest 4.7.1 SHA `dd944d09a430d946e8d21e3de0411e7c37e71236`, [run 50218325530](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50218325530) succeeded; [ARM64 APK artifact 17193300334](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50218325530/artifacts/17193300334), 64,363,964 bytes ZIP; expires 25/12/2026.
 
 ## Android 4.7.0 / Windows 1.2.0 — 18/12/2026 — bidirectional CS3 history
 - User evidence: Android shows legacy NguonC S1E23 at 8m12s and raw cs3port:kkphim card; Windows plays KKPhim S1E23 at 9m15s/43m24s. Native progress reaches Android but private history is stale; exact persistence of 9m15s not yet verified.
