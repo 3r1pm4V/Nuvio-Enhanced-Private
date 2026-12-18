@@ -1,6 +1,12 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.3.3 — 18/12/2026 — CS3 playback metadata
+- Windows 1.3.2 build succeeded, [MSI 17196273403](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50227596281/artifacts/17196273403), 289,340,691 bytes ZIP. User reports imported NguonC and another plugin can get to player, but server reports HTTP 403 Forbidden. This establishes playback attempt, not authorized stream availability or exact cause.
+- [x] Fix general SkyStream adapter HTTP metadata bug: case-insensitive deduplication, preserve explicit values instead of overwriting with separate referer field, reject invalid control characters and non-string headers. Synthetic regression tests with example.invalid only. No access-control bypass or source-specific changes.
+- Windows SHA `28f9131b738d7974bf7034b6ac87275286926ca8`, [run 50233246048](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50233246048) in progress. Android 4.7.1 unchanged.
+- [ ] Verify CI; test authorized public/open media diagnostic and a trusted plugin for authorized media. Distinguish source access refusal from runtime transport error. User should indicate whether the original SkyStream client plays the same authorized source and whether built-in playback remains functional. HTTP 403 may persist.
+
 ## Windows 1.3.2 — 18/12/2026 — CS3 repository install
 - User confirms Windows repository JSON/catalog loads, but catalog lacked install controls; previous 1.3.1 only supported manually importing a local .cs3. User did not yet confirm playback via SkyStream.
 - [x] Add Install/Update/Uninstall per repository plugin row, show installed version, re-fetch matching catalog metadata before confirmation, explicit trust dialog; bounded HTTPS-only download, verify declared SHA-256 and CS3 archive, then register via scoped Windows engine. Installed provider identity stable across catalog version updates if provider name remains unchanged. Manual imports remain available; removing repository does not uninstall packages.
