@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 internal object Cs3HistoryIdentity {
     private val localPattern = Regex("cs3local:[0-9a-f]{64}")
     fun isLocal(id: String) = localPattern.matches(id)
+    fun isPorted(id: String) = id.startsWith("cs3port:kkphim:") || id.startsWith("cs3port:nguonc:")
     fun isDisplay(id: String) = id.startsWith("cs3history:")
     fun titleKey(id: String, scope: String? = null): String? = id.takeIf(::isLocal)?.let {
         CloudStreamSessionRoutes.historyKeys(scope, id, id).first ?:
@@ -118,9 +119,12 @@ internal fun mergeCs3HistoryItems(
     val latest = rows.filter { it.valid() }.groupBy { it.title_key }.mapValues { (_, group) ->
         group.maxWith(compareBy<Cs3HistoryRow> { it.last_watched }.thenBy { it.episode_key })
     }
-    if (latest.isEmpty()) return current
+    // Desktop-native routes cannot be opened on Android. Their private history
+    // rows are displayed instead; never delete the underlying native progress.
+    val native = if (localPlayable) current.filterNot { Cs3HistoryIdentity.isPorted(it.parentMetaId) } else current
+    if (latest.isEmpty()) return native
     val represented = mutableSetOf<String>()
-    val result = current.mapNotNull { item ->
+    val result = native.mapNotNull { item ->
         val key = Cs3HistoryIdentity.titleKey(item.parentMetaId, scope) ?: return@mapNotNull item
         val row = latest[key] ?: return@mapNotNull item
         val first = represented.add(key)
@@ -155,4 +159,59 @@ internal fun mergeCs3HistoryItems(
         }
     }
     return projected.filterIndexed { index, _ -> index !in suppressed }
+}
+
+// Visual grouping only: no history records are merged or removed. Title-only
+// matches are ambiguous (e.g. remakes), so every member remains selectable.
+internal data class Cs3ContinueWatchingGroup(val members: List<ContinueWatchingItem>) {
+    val representative: ContinueWatchingItem get() = members.first()
+}
+
+internal fun groupCs3ContinueWatching(
+    items: List<ContinueWatchingItem>,
+    entries: List<WatchProgressEntry>,
+    rows: List<Cs3HistoryRow>,
+): List<Cs3ContinueWatchingGroup> {
+    val localTimes = entries.groupBy { it.parentMetaId to it.videoId }
+        .mapValues { (_, records) -> records.maxOf { it.lastUpdatedEpochMs } }
+    val remoteTimes = rows.groupBy { ("cs3history:" + it.title_key) to ("cs3history:" + it.episode_key) }
+        .mapValues { (_, records) -> records.maxOf { it.last_watched } }
+    val groups = linkedMapOf<Any, MutableList<ContinueWatchingItem>>()
+    items.forEachIndexed { index, item ->
+        val cs3 = Cs3HistoryIdentity.isPorted(item.parentMetaId) ||
+            Cs3HistoryIdentity.isLocal(item.parentMetaId) || Cs3HistoryIdentity.isDisplay(item.parentMetaId)
+        val title = item.title.trim().replace(Regex("\\s+"), " ").lowercase()
+        val canGroup = cs3 && !item.isNextUp && !item.isReleaseAlert &&
+            title.isNotBlank() && !title.startsWith("cs3") &&
+            ((item.parentMetaType == "series" && item.seasonNumber != null && item.episodeNumber != null) ||
+                (item.parentMetaType == "movie" && item.seasonNumber == null && item.episodeNumber == null))
+        val key: Any = if (canGroup) listOf(title, item.parentMetaType, item.seasonNumber, item.episodeNumber) else index
+        groups.getOrPut(key) { mutableListOf() }.add(item)
+    }
+    return groups.values.map { members ->
+        Cs3ContinueWatchingGroup(members.sortedByDescending {
+            val key = it.parentMetaId to it.videoId
+            remoteTimes[key] ?: localTimes[key] ?: 0L
+        })
+    }
+}
+
+internal fun cs3ContinueWatchingSource(
+    item: ContinueWatchingItem, entries: List<WatchProgressEntry>, rows: List<Cs3HistoryRow>,
+): String {
+    val provider = when {
+        Cs3HistoryIdentity.isDisplay(item.parentMetaId) -> rows.firstOrNull {
+            "cs3history:" + it.title_key == item.parentMetaId && "cs3history:" + it.episode_key == item.videoId
+        }?.provider
+        Cs3HistoryIdentity.isPorted(item.parentMetaId) -> item.parentMetaId.substringAfter(':').substringBefore(':')
+        else -> entries.firstOrNull { it.parentMetaId == item.parentMetaId && it.videoId == item.videoId }?.providerName
+    }
+    val label = when (provider?.lowercase()) {
+        "kkphim" -> "KKPhim"
+        "nguonc", "nguồn c" -> "NguonC"
+        else -> provider ?: "CS3"
+    }
+    val origin = if (Cs3HistoryIdentity.isDisplay(item.parentMetaId) || Cs3HistoryIdentity.isLocal(item.parentMetaId))
+        "Synced history" else "Saved history"
+    return "$label · $origin"
 }

@@ -35,6 +35,25 @@ class Cs3PrivateHistoryTest {
         assertTrue(Cs3HistoryIdentity.isDisplay(projected.parentMetaId))
         assertEquals(parent, legacy.parentMetaId)
     }
+    @Test fun androidHidesRawDesktopCardAndShowsSafeHistory() {
+        val raw = entry().copy(parentMetaId = "cs3port:kkphim:fixture", videoId = "cs3port:kkphim:fixture:1:3",
+            title = "cs3port:kkphim:fixture", poster = null).toContinueWatchingItem()
+        val row = assertNotNull(Cs3HistoryRow.from(entry())).copy(provider = "KKPhim", position_ms = 5000)
+        assertTrue(mergeCs3HistoryItems(listOf(raw), emptyList(), true).isEmpty())
+        val shown = mergeCs3HistoryItems(listOf(raw), listOf(row), true).single()
+        assertEquals("Sample series", shown.title)
+        assertEquals(5000L, shown.resumePositionMs)
+    }
+    @Test fun crossProviderCardsKeepBothSourceChoicesNewestFirst() {
+        val old = assertNotNull(Cs3HistoryRow.from(entry())).copy(provider = "NguonC")
+        val latest = old.copy(title_key = "c".repeat(64), episode_key = "d".repeat(64),
+            provider = "KKPhim", last_watched = 2000, position_ms = 6000)
+        val merged = mergeCs3HistoryItems(emptyList(), listOf(old, latest), true)
+        val group = groupCs3ContinueWatching(merged, emptyList(), listOf(old, latest)).single()
+        assertEquals(2, group.members.size)
+        assertEquals(6000L, group.representative.resumePositionMs)
+        assertTrue(cs3ContinueWatchingSource(group.representative, emptyList(), listOf(old, latest)).contains("KKPhim"))
+    }
     @Test fun androidKeepsExactLocalRoute() {
         val local = entry().toContinueWatchingItem()
         val row = assertNotNull(Cs3HistoryRow.from(entry()))
