@@ -1,6 +1,14 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.5.1 — 18/12/2026 — standard HLS player verification
+- User requests complete native HLS and StreamC encrypted playback. Found CS3 HLS metadata was discarded when mapping direct source to PlayerLaunch and when resolving subsequent episodes to StreamItem.
+- [x] Preserve source `isHls` as streamType "hls" on both paths, keep headers, subtitles, resume and existing session identity. Added mapping regression tests. KKPhim and NguonC adapter behavior unchanged; Android branch unchanged.
+- [x] Add mandatory Windows CI native DLL smoke test using self-generated two-second H.264 color clip, clear HLS and AES-128 CBC HLS with test-only key and loopback HTTP. Python ctypes test checks libmpv file load, playback restart, position advancement, EOF and requested test key/segments. No external stream or credentials. Python syntax/fixture integrity checked; encrypted fixture decoded with local FFmpeg. Windows libmpv smoke test not yet run at recording.
+- [x] Version 1.5.1 (72) pushed fast-forward SHA `83f450b186d593033a7402c72f59016c38b09fe1`, [run 50244307717](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50244307717) pending. No MSI yet. 1.5.0 run still in progress.
+- [ ] Verify mandatory HLS CI probe, package, device playback, episode switching and sync. The test validates standard HLS, not provider-specific AES-GCM StreamC bootstrap, access restrictions or actual NguonC content. StreamC native playback remains unresolved pending authorized playback interface. No API circumvention or TLS weakening.
+
+
 ## Windows 1.5.0 — 18/12/2026 — NguonC compatibility
 - Reviewed [NguonC-Downloader](https://github.com/NinhGhoster/NguonC-Downloader) (GPL-3.0) and [VietStream](https://github.com/henryhnguy/vietstream-nuvio-addon) (no license file identified). Static review only; no execution or copying of third-party extraction/decryption code. Both describe indirect/obfuscated stream resolution. A published downloader does not alone establish video authorization; provider-approved direct interface remains unverified.
 - [x] Independently support `server_data` catalog alias (VietStream server implementation accepts it), prefer nonempty `items`, preserve existing episode keys; recognize `link_embed` as non-playable embed alias. Synthetic tests for direct HLS and embed-only outcome using alternate fields.
