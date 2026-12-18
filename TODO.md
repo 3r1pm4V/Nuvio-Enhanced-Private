@@ -1,5 +1,5 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
-**Cập nhật:** 17/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
+**Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
 ## Đọc trước khi tiếp tục (kể cả sau compact)
 - Đọc file này từ GitHub: https://github.com/3r1pm4V/Nuvio-Enhanced-Private/blob/project-tracking/TODO.md
@@ -11,10 +11,16 @@
 - File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
 
 
+## Windows 1.0.1 — 18/12/2026
+- [x] User device test 1.0.0: KKPhim playback, next episode and player episode list now work; NguonC Biệt Đội Tàng Hình E23 still no supported direct HTTPS source; Continue Watching has four cards for same S1E23, with differing poster/time.
+- [x] Version correction CI 50200181880 passed; [1.0.0 artifact](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50200181880/artifacts/17184137397).
+- [x] 1.0.1 code pushed fast-forward to feature/desktop-cs3-foundation at `42e631739795411c055bb300fced03314a5f6b9b`: visual grouping across native ported and synced CS3 cards with same normalized title/type/explicit season/episode, newest known record first; each visible original member remains separately selectable. No cloud deletion or history rewrite; title matches may include ambiguous remakes, so chooser is required. Added native local resume by exact provider/slug/episode identity (including legacy parent), source+position chooser, unit regression and version 1.0.1/62.
+- [ ] [CI 50203497901](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50203497901) running; verify build/test and artifact. Test group, local resume after reboot, alternate-source resume and Windows→Android progress. NguonC direct source remains unresolved, no embed extraction. Android 4.6.0, signing, backend and player engine untouched.
+
 ## Windows 1.0.0 version metadata correction — 18/12/2026
 - [x] Original 1.0.0 code CI [50197411737](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50197411737) success, but user reported internal app/MSI still 0.9.0. Root cause: `composeApp/Configuration/DesktopVersion.properties` remained VERSION_NAME=0.9.0, VERSION_CODE=60; artifact label alone had changed. Original artifact 17181674392 contains new code but old version metadata; avoid installing if upgrade detection fails.
 - [x] Version fix commit 217096229f98500dbdd2e42290b3d82031619111 sets VERSION_NAME=1.0.0 and VERSION_CODE=61. First workflow validation formatting failed before jobs (50200103617); corrected at `f809b1a83a2ba6d8224c1454b5b94fb46d548579`. No functional source, package name or MSI upgrade UUID changes. CI verifies final MSI filename and generated AppVersionConfig.
-- [ ] Corrected [CI 50200181880](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50200181880) in progress; verify artifact, then test install over 0.9.0 and About page, then runtime 1.0.0 checklist. Android unaffected.
+- [x] Corrected [CI 50200181880](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50200181880) successful; artifact 17184137397. Device playback tests reported above; About page confirmation pending. Android unaffected.
 
 ## Windows 1.0.0 — 18/12/2026 — after device feedback
 - [x] 0.9.0 real test: KKPhim plays E23 and Android resume works, seek forward/back works, UI smooth. NguonC E23 no direct supported source; switching to KK did not update original private history/provider; Search playback lost position; player Episodes displayed "No episodes available" for both paths.
