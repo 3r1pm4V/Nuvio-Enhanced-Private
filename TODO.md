@@ -1,6 +1,15 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Android 4.7.2 / Windows 1.4.0 — 18/12/2026 — confirmed resume regression
+- User confirms Android receives Windows history, but resumes the older Android position. Same title/episode in NguonC plays on Android 4.7.1; Windows 1.4.0 shows Embed-only / No direct HTTPS playback source.
+- [x] Identified concrete bug: `resolveStreamResumeState` always preferred stored local playback entry over the launch position selected in `Cs3AndroidHistoryResumeDialog`. The dialog itself could silently substitute newer local position. Both are corrected for explicitly confirmed scoped CS3 rows only.
+- [x] Preserve selected row position (including backward seeks), pass ephemeral confirmation timestamp through navigation/stream launch, let a genuinely subsequent local playback update take over. Keep normal resume and explicit start-over semantics; no cloud mutation before playback, no alias/security guard changes.
+- [x] Add pure Kotlin policy regression test (included in existing isolated CI) and stream resume tests (existing Android host test suite not run due to unrelated stale test sources). No RAM/DEX/signing/backend/SQL changes.
+- Android SHA `30369fa8a5ee560220ca822f0ef7840cb4598de6`, [build 50238398614](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50238398614) queued at recording. ARM64 APK pending. Version 4.7.2.
+- [x] Windows 1.4.0 CI completed successfully, [MSI 17200245835](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50234190274/artifacts/17200245835), 214,895,602 bytes ZIP. NguonC playback not fixed: Windows direct-HTTPS adapter returns no supported source, Android plugin plays. Determine provider-supported direct or authorized official embedded playback interface; need documentation or an authorized sample. Do not bypass server access controls or reintroduce SkyStream. No Windows source changes in this turn.
+- [ ] Test Win KKPhim save, await private sync on Android, choose corresponding synced source/position, verify source picker and actual playback seek; test deliberate backward seek and repeat. Verify Android -> Windows and app restart.
+
 ## Windows 1.4.0 — 18/12/2026 — Focused native providers
 - User requests dropping SkyStream compatibility from current Windows builds and focusing only on KKPhim stability and NguonC.
 - [x] Remove SkyStream registry/catalog/runtime and packaging from active desktop build; previously imported data is not deleted, and prior code remains in Git history. Keep built-in providers and private history sync.
