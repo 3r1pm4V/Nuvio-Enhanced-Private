@@ -11,6 +11,11 @@
 - File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
 
 
+## Windows — 18/12/2026 — priority change after 1.1.0 testing
+- [x] CI 50208402228 passed for `84c6603b85ae39a96061a1b9821b0e0965ceca54`; [Windows 1.1.0 MSI artifact 17188461907](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50208402228/artifacts/17188461907), test artifact 17188815125.
+- [x] User screenshot from 1.1.0 shows NguonC E23 reports "Embed-only source; direct HTTPS playback unavailable." This is a classified resolver outcome, not confirmation that every NguonC title fails. User explicitly deprioritizes NguonC; preserve adapter and historical data, no further resolver work for now.
+- [ ] Focus next desktop batch on reviewing VSMOV and ViCDN, then KhoPhim, RoPhimSoy, PhimNgan; independent API/access verification and permitted sample before any playback implementation. OPhim is outside original 62 plugin manifest. Avoid duplicating existing KKPhim logic. Include existing source selection/history fallback for exact title/year/episode, without destroying progress. Android unchanged. No new code/build triggered on this status turn.
+
 ## Windows 1.1.0 — 18/12/2026 — static review of provider archives
 - [x] Reviewed 16 supplied JVM JAR files (15 unique, NguonC duplicate SHA256 prefix d33413c93bb1). All reference Android APIs. No JAR executed, uploaded or dynamically loaded. KKPhim working path unchanged; 1DPI/1Sync not ported. See desktop providers/PORT-QUEUE.md for evidence and candidate shortlist.
 - [x] Commit `84c6603b85ae39a96061a1b9821b0e0965ceca54` pushed fast-forward to feature/desktop-cs3-foundation: NguonC DTO-inspired catalog improvements (completed series type, category-year fallback, safe optional artwork, no fabricated episode identifier), exact direct-source selection and fixed diagnostic messages for missing/ambiguous episodes and unsupported/missing/invalid source. Added offline regression tests. No embed handling or new provider registered; actual NguonC playback remains unverified.
