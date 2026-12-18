@@ -12,6 +12,7 @@
 
 
 ## Windows 1.0.0 preparation — 18/12/2026
+- [x] 18/12/2026 user runtime report on Windows 0.9.0: KKPhim plays Biệt Đội Tàng Hình S1E23 and resumes from Android (screenshot shows player 07:48 / 43:24). NguonC resolves title and list of 30 episodes, but E23 reports no supported direct HTTPS playback source. Adapter currently reads only `m3u8` from the API episode, so no usable direct source was returned/accepted; exact API payload unverified. KKPhim alternate provider is offered. Preserve working KK playback. Seek/pause/restart/Windows→Android and other UI/performance tests not yet confirmed.
 - [x] User confirms Android 4.6.0 stable; focus on Windows. User requests preparation before testing 0.9.0 in the morning.
 - [x] Separate draft branch [feature/desktop-1.0.0-prep](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/tree/feature/desktop-1.0.0-prep) at `056ee43200289208acf22f1b6df578c0a5342016`, based on `cf03cd0ee91837ab4f1cc655a51f856360847601`. Original 0.9.0 branch and MSI remain unchanged. No MSI build triggered by this push; CI compile/regression tests not executed yet.
 - [x] Code: display-only remote CS3 dedup by provider/title/type/explicit episode/exact public poster; newer timestamp including completion wins, no storage deletion; manual search retry bypasses catalog cache; retry history candidate lookup and better dialog contrast. New regression tests. Native ported local vs remote IDs and reverse upload remain unresolved.
