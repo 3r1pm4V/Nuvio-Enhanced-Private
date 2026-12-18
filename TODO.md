@@ -13,6 +13,14 @@
 
 - Android 4.7.0 device feedback 18/12 10:27: Continue Watching shows one Biệt Đội Tàng Hình S1E23 card (raw cs3port card absent), old NguonC history 8m12s fails Confirm & resume with `Could not securely link the history to this source`; KKPhim source screen shows `Resume from 0:15`. Actual playback and Windows 1.2.0 latest saved position not yet confirmed. Potential scoped alias collision: `CloudStreamSessionRoutes.bindHistory` rejects existing different title/episode keys, as well as invalid scope/token, missing persisted routes or storage failure. Investigate with exact source and timestamp evidence, preserve existing history and account/profile isolation. Do not remove security guard blindly. Await PC test before next combined build.
 
+## Android 4.7.1 / Windows 1.2.1 — 18/12/2026 — duplicate source choices and alias conflict
+- Windows 1.2.0 screenshot: KKPhim synced and Windows history both 12m56s; older KKPhim 0m15s and 0m5s plus NguonC 8m12s. Confirms Windows private metadata writeback reached cloud; Android reception of latest 12m56s still unverified. Home has one grouped card; chooser duplicates remain.
+- [x] Both platforms: within existing exact title/type/season/episode UI groups, suppress duplicate same-provider choices only when positive durations are compatible (5% tolerance bounded 15–90 seconds); newest timestamp wins, local route wins on equal timestamp. Different providers and incompatible-duration editions stay selectable. No cloud deletion or schema changes. Regression test five choices -> three including incompatible edition.
+- [x] Android: differentiate alias conflict from storage/token/profile/route failure. After a verified same-title/episode match and explicit second confirmation, resume using existing scoped link without changing it; all other failures remain blocked. Preserve fresh verified playback entry when only alias metadata updates. Existing progress may continue under the canonical old key; no forced migration or cross-provider linking.
+- Android SHA `dd944d09a430d946e8d21e3de0411e7c37e71236`, [run 50218325530](https://github.com/3r1pm4V/Nuvio-Enhanced-Private/actions/runs/50218325530), queued at check; artifact pending.
+- Windows SHA `e2051c0027d567267366935cb0cbdb94da48f76e`, [run 50218333946](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50218333946), in progress at check; artifact pending.
+- [ ] CI + runtime verify. Check Windows chooser now only KKPhim 12m56s and NguonC 8m12s if same-duration copies; retest Android after sync cycle, select KKPhim; test NguonC conflict fallback, ensure correct source/episode/position. No signing, DEX, backend or migration changes. 
+
 ## Đọc trước khi tiếp tục (kể cả sau compact)
 - Đọc file này từ GitHub: https://github.com/3r1pm4V/Nuvio-Enhanced-Private/blob/project-tracking/TODO.md
 - Kiểm tra trạng thái thực tế của branch, commit, Actions và artifact; thông tin trạng thái có thể thay đổi kể từ lần cập nhật.
