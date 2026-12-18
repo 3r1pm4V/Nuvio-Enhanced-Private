@@ -13,4 +13,11 @@ class Cs3ResumeMatchPolicyTest {
         assertFalse(cs3ResumeEpisodeMatches(1, 23, 1, 22, true))
         assertFalse(cs3ResumeEpisodeMatches(null, 23, null, 23, true))
     }
+    @Test fun confirmedHistoryWinsUntilNewLocalPlayback() {
+        assertTrue(cs3UseConfirmedResume(1000L, 900L))
+        assertTrue(cs3UseConfirmedResume(1000L, 1000L))
+        assertTrue(cs3UseConfirmedResume(1000L, null))
+        assertFalse(cs3UseConfirmedResume(1000L, 1001L))
+        assertFalse(cs3UseConfirmedResume(null, 900L))
+    }
 }

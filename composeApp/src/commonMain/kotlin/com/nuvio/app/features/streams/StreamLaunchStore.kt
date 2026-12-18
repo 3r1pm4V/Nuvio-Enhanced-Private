@@ -21,6 +21,7 @@ data class StreamLaunch(
     val startFromBeginning: Boolean = false,
     val downloadMode: Boolean = false,
     val forceExternalPlayer: Boolean = false,
+    val confirmedCs3ResumeAtEpochMs: Long? = null,
 )
 
 object StreamLaunchStore {

@@ -56,6 +56,20 @@ class StreamResumeStateTest {
             resolve(progress(0L).copy(durationMs = 0L, progressPercent = 20f), initialPosition = 60_000L))
     }
 
+    @Test
+    fun confirmedSyncedPositionWinsOverStaleLocalEvenWhenLocalWasCompleted() {
+        assertEquals(StreamResumeState(positionMs = 120_000L),
+            resolveStreamResumeState(progress(50_000L), 120_000L, null, false, 2L))
+        assertEquals(StreamResumeState(positionMs = 120_000L),
+            resolveStreamResumeState(progress(600_000L), 120_000L, null, false, 2L))
+        assertEquals(StreamResumeState(positionMs = 20_000L),
+            resolveStreamResumeState(progress(120_000L), 20_000L, null, false, 2L))
+        assertEquals(StreamResumeState(positionMs = 30_000L),
+            resolveStreamResumeState(progress(30_000L).copy(lastUpdatedEpochMs = 3L), 120_000L, null, false, 2L))
+        assertEquals(StreamResumeState(),
+            resolveStreamResumeState(progress(50_000L), 120_000L, null, true, 2L))
+    }
+
     private fun resolve(
         progress: WatchProgressEntry?,
         initialPosition: Long? = null,

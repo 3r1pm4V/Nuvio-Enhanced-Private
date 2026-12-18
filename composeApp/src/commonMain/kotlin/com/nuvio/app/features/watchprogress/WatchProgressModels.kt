@@ -233,6 +233,8 @@ data class ContinueWatchingItem(
     val rawBackgroundUrl: String? = null,
     val shufflePlayback: Boolean = false,
     val isWatched: Boolean = false,
+    // Ephemeral, explicitly confirmed CS3 history selection (not persisted).
+    val confirmedCs3ResumeAtEpochMs: Long? = null,
 )
 
 internal fun continueWatchingItemKey(item: ContinueWatchingItem): String {

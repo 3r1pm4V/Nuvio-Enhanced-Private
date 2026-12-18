@@ -833,6 +833,7 @@ internal fun StreamDestination(
                 episodeThumbnail = launch.episodeThumbnail,
                 resumePositionMs = launch.resumePositionMs,
                 resumeProgressFraction = launch.resumeProgressFraction,
+                confirmedCs3ResumeAtEpochMs = launch.confirmedCs3ResumeAtEpochMs,
                 manualSelection = launch.manualSelection,
                 startFromBeginning = launch.startFromBeginning,
                 downloadMode = launch.downloadMode,

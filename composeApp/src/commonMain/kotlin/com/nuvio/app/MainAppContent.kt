@@ -1103,6 +1103,7 @@ internal fun MainAppContent(
             startFromBeginning: Boolean,
             downloadMode: Boolean = false,
             forceExternalPlayer: Boolean = false,
+            confirmedCs3ResumeAtEpochMs: Long? = null,
         ) {
             val targetResumePositionMs = if (startFromBeginning) 0L else (resumePositionMs ?: 0L)
             val targetResumeProgressFraction = if (startFromBeginning) null else resumeProgressFraction
@@ -1181,6 +1182,7 @@ internal fun MainAppContent(
                     startFromBeginning = startFromBeginning,
                     downloadMode = downloadMode,
                     forceExternalPlayer = forceExternalPlayer,
+                    confirmedCs3ResumeAtEpochMs = confirmedCs3ResumeAtEpochMs,
                 ),
             )
             navController.navigate(
@@ -1510,6 +1512,7 @@ internal fun MainAppContent(
                     resumeProgressFraction = item.resumeProgressFraction,
                     manualSelection = manualSelection,
                     startFromBeginning = startFromBeginning,
+                    confirmedCs3ResumeAtEpochMs = item.confirmedCs3ResumeAtEpochMs,
                 )
             }
         }

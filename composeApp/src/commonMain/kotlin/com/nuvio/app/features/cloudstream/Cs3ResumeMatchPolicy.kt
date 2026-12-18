@@ -7,3 +7,8 @@ internal fun cs3ResumeEpisodeMatches(
     expectedSeason: Int?, expectedEpisode: Int?, actualSeason: Int?, actualEpisode: Int?, explicit: Boolean,
 ): Boolean = explicit && expectedSeason != null && expectedEpisode != null &&
     expectedSeason == actualSeason && expectedEpisode == actualEpisode
+
+// A confirmed history choice is authoritative until a new local playback update.
+// Never compare positions: seeking backward is legitimate.
+internal fun cs3UseConfirmedResume(confirmedAt: Long?, localUpdatedAt: Long?): Boolean =
+    confirmedAt != null && (localUpdatedAt == null || localUpdatedAt <= confirmedAt)

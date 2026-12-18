@@ -142,11 +142,17 @@ internal fun Cs3AndroidHistoryResumeDialog(
                                 Cs3HistorySync.state.value.visibleRows(profileId).none { it == row }) {
                                 error = "History, profile or provider changed. Close and try again."
                             } else {
+                                // The user explicitly confirmed this scoped history row. Preserve
+                                // its position through source selection, even when a stale local
+                                // entry exists. A new playback update can supersede this choice.
                                 val local = WatchProgressRepository.progressForVideo(candidate.videoId, candidate.parentId)
-                                    ?.takeIf { it.videoId == candidate.videoId && it.parentMetaId == candidate.parentId && it.lastUpdatedEpochMs > row.last_watched }
-                                val position = if (keepExistingLink) row.position_ms else local?.lastPositionMs ?: row.position_ms
+                                val confirmedAt = maxOf(
+                                    com.nuvio.app.features.watchprogress.WatchProgressClock.nowEpochMs(),
+                                    local?.lastUpdatedEpochMs ?: 0L,
+                                )
                                 onResume(row.displayItem().copy(parentMetaId = candidate.parentId, videoId = candidate.videoId,
-                                    resumePositionMs = position, resumeProgressFraction = null))
+                                    resumePositionMs = row.position_ms, resumeProgressFraction = null,
+                                    confirmedCs3ResumeAtEpochMs = confirmedAt))
                             }
                         } finally { binding = false }
                     }

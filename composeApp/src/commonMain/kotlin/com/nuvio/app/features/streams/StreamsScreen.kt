@@ -137,6 +137,7 @@ fun StreamsScreen(
     episodeThumbnail: String? = null,
     resumePositionMs: Long? = null,
     resumeProgressFraction: Float? = null,
+    confirmedCs3ResumeAtEpochMs: Long? = null,
     manualSelection: Boolean = false,
     startFromBeginning: Boolean = false,
     showLoadingScreen: Boolean = false,
@@ -206,6 +207,7 @@ fun StreamsScreen(
         initialPositionMs = resumePositionMs,
         initialProgressFraction = resumeProgressFraction,
         startFromBeginning = startFromBeginning,
+        confirmedCs3ResumeAtEpochMs = confirmedCs3ResumeAtEpochMs,
     )
     val effectiveResumePositionMs = resumeState.positionMs
     val effectiveResumeProgressFraction = resumeState.progressFraction
@@ -570,8 +572,19 @@ internal fun resolveStreamResumeState(
     initialPositionMs: Long?,
     initialProgressFraction: Float?,
     startFromBeginning: Boolean,
+    confirmedCs3ResumeAtEpochMs: Long? = null,
 ): StreamResumeState {
-    if (startFromBeginning || progress?.isResumable == false) return StreamResumeState()
+    if (startFromBeginning) return StreamResumeState()
+    if (com.nuvio.app.features.cloudstream.cs3UseConfirmedResume(
+            confirmedCs3ResumeAtEpochMs, progress?.lastUpdatedEpochMs,
+        )) {
+        val fraction = initialProgressFraction?.takeIf { it > 0f }?.coerceIn(0f, 1f)
+        return StreamResumeState(
+            positionMs = initialPositionMs?.takeIf { it > 0L && fraction == null },
+            progressFraction = fraction,
+        )
+    }
+    if (progress?.isResumable == false) return StreamResumeState()
     val fraction = (if (progress != null) progress.progressPercent?.div(100f) else initialProgressFraction)
         ?.takeIf { it > 0f }?.coerceIn(0f, 1f)
     val position = if (fraction != null) null
