@@ -11,6 +11,12 @@
 - File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
 
 
+## Windows 1.1.0 — 18/12/2026 — static review of provider archives
+- [x] Reviewed 16 supplied JVM JAR files (15 unique, NguonC duplicate SHA256 prefix d33413c93bb1). All reference Android APIs. No JAR executed, uploaded or dynamically loaded. KKPhim working path unchanged; 1DPI/1Sync not ported. See desktop providers/PORT-QUEUE.md for evidence and candidate shortlist.
+- [x] Commit `84c6603b85ae39a96061a1b9821b0e0965ceca54` pushed fast-forward to feature/desktop-cs3-foundation: NguonC DTO-inspired catalog improvements (completed series type, category-year fallback, safe optional artwork, no fabricated episode identifier), exact direct-source selection and fixed diagnostic messages for missing/ambiguous episodes and unsupported/missing/invalid source. Added offline regression tests. No embed handling or new provider registered; actual NguonC playback remains unverified.
+- [x] Windows 1.0.1 CI 50203497901 success; user reported generally OK except NguonC.
+- [ ] [Windows 1.1.0 CI 50208402228](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50208402228) in progress; separate watcher 50208402140. Verify tests/build/artifact, then install-over-existing, KKPhim playback/resume/next episode, NguonC new error and authorized direct media. Android 4.6.0 unchanged. VSMOV/ViCDN/RoPhimSoy/KhoPhim/PhimNgan API markers only; review official/documented interfaces and sample before porting.
+ 
 ## 18/12/2026 — Windows provider research (after 1.0.1 device feedback)
 - User reports 1.0.1 generally OK; NguonC video still fails. Do not regress KKPhim.
 - [x] Opened original [Sodium/Lunos manifest](https://gitlab.iplusus.com/sodium/lunos/raw/branch/movie/plugins.json) in browser and parsed exactly 62 entries (60 content + 1DPI/1Sync). KKPhim v26, NguonC v32, VSMOV v19, Danet v2, ViCDN v7. Upstream movie branch at observed short SHA 4284603dfe contains released CS3 binaries and JSON, no Kotlin or LICENSE at root; other branches not verified (browser timed out). Source-port consent user-reported; ask maintainer for Kotlin source and licensed/authorized playback sample.
