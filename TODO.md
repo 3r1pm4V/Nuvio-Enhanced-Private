@@ -1,6 +1,13 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.3.0 — 18/12/2026 — SkyStream CS3 runtime
+- [x] Integrated upstream SkyStream CS3 engine at pinned SHA `f5523ae07d729b579be30976df8783a0b98c4559`, separate JVM stdio with lazy spawn, timeout and trusted local package import/removal scoped to Nuvio profile. Existing compiled providers remain available.
+- [x] Search and provider resolution use imported packages only after explicit trust and enablement; existing player accepts direct HTTPS non-DRM sources. Local hashed history identity; new providers do not yet support cross-device writeback. No automatic execution of synced plugins or browser challenge handling.
+- [x] MSI packaging includes pinned engine JARs, runtime and GPL license/source notice. Android, signing and Supabase untouched. User requested production integration without separate manual test round; existing CI remains intact.
+- Windows SHA `e9f262598152d4160a07ed1df97ac8402baae8c4`, [run 50220554116](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50220554116) queued when recorded; artifact and runtime compatibility pending.
+- [ ] Record MSI artifact after CI; fix actionable build failures if any.
+
 ## Android 4.7.0 / Windows 1.2.0 — 18/12/2026 — bidirectional CS3 history
 - User evidence: Android shows legacy NguonC S1E23 at 8m12s and raw cs3port:kkphim card; Windows plays KKPhim S1E23 at 9m15s/43m24s. Native progress reaches Android but private history is stale; exact persistence of 9m15s not yet verified.
 - [x] Windows: export safe metadata and deterministic provider-specific hashed IDs for standalone valid ported movie/episode progress, plus confirmed existing Android bindings. Push permits new rows; existing timestamp/identity guards remain. No raw stream URLs shared.
