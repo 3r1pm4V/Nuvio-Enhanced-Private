@@ -1,6 +1,13 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.3.1 — 18/12/2026 — launcher repair
+- User screenshot: Windows 1.3.0 NuvioEnhanced.exe reports "Failed to launch JVM" before application UI. Exact root cause not yet established. Previous CI packaged MSI but did not launch the MSI's executable.
+- [x] Restore pre-1.3.0 jpackage app-resource layout; package pinned SkyStream JARs and sidecar JRE as a single SHA-256-verified classpath ZIP, extract lazily with lock and path validation into user cache. Keep built-in providers and backend unchanged.
+- [x] Add mandatory CI probe: administrative extraction of the finished MSI, launch packaged exe to reach MainKt, extract/verify bundle and launch sidecar java -version; require success marker before uploading MSI. Not a full UI or upgrade test.
+- Windows SHA `08fd91b56d9561a41d1f5277b8b9aa16099c1a53`, [run 50224224146](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50224224146) in progress at recording. Version 1.3.1 (67); MSI pending.
+- [ ] Check CI launch probe and user upgrade/normal app startup. Android 4.7.1 remains unchanged.
+
 ## Windows 1.3.0 — 18/12/2026 — SkyStream CS3 runtime
 - [x] Integrated upstream SkyStream CS3 engine at pinned SHA `f5523ae07d729b579be30976df8783a0b98c4559`, separate JVM stdio with lazy spawn, timeout and trusted local package import/removal scoped to Nuvio profile. Existing compiled providers remain available.
 - [x] Search and provider resolution use imported packages only after explicit trust and enablement; existing player accepts direct HTTPS non-DRM sources. Local hashed history identity; new providers do not yet support cross-device writeback. No automatic execution of synced plugins or browser challenge handling.
