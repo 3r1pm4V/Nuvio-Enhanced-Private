@@ -1,6 +1,13 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.6.0 — 18/12/2026 — isolated provider embed playback
+- [x] Add exact selected-episode StreamC HTTPS embed choices from NguonC API only when direct HLS is absent and episode identity unambiguous. Strict URL shape validated independently at Kotlin and native boundary; no raw catalog hashes committed. Direct HLS remains preferred.
+- [x] Windows-only isolated WebView2 window on dedicated STA thread, independent profile and no native controls bridge, host objects, web messages, popups, downloads or granted permissions. Restrict top-level navigation to selected URL. Explicit user click; no stream extraction, key recovery or access-control bypass. Best-effort temporary profile cleanup.
+- [x] Keep KKPhim/libmpv playback and HLS CI smoke probe unchanged. Embed playback uses provider UI, manual seek from displayed saved position, no fictitious progress or history writeback. Android, signing and backend unchanged.
+- [x] Add synthetic selected-episode, invalid URL and ambiguity tests; version 1.6.0 (73) pushed fast-forward SHA `aac208d56101253d63cefd51c85dc419e0d78dee`, [run 50249365042](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50249365042) in progress.
+- [ ] Windows CI compile/package and physical device test (WebView2 runtime installed): NguonC embedded player load/play, close/reopen, KKPhim direct seek/episode navigation, history preservation. Actual provider video playback unverified; no embedded auto-resume/sync until authorized player interface available. MSI artifact pending.
+
 ## NguonC API sample — 18/12/2026
 - User supplied saved JSON response for Biệt Đội Tàng Hình, slug `biet-doi-tang-hinh`. Offline inspection confirmed root `status/movie`, one server `Lồng Tiếng #1`, 30 numbered episodes, each containing name, slug and embed only. No `m3u8` or `link_m3u8` fields; four StreamC embed hostnames. Confirms native direct-only adapter's embed-only result on this title; not an endpoint/episode parsing issue. Raw URLs/hashes not copied to repo.
 - Proposed next step: provider-supported embedded playback in an isolated WebView2 host, separate from privileged local player controls. Keep direct libmpv path and existing history; browser playback progress/seek only via an authorized/documented player API, otherwise manual. No source decryption, control bypass, or third-party script execution in the local player bridge. No desktop code/build changes in this evidence review.
