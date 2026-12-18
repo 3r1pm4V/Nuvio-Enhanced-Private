@@ -11,6 +11,11 @@
 - File TODO nằm trên nhánh riêng `project-tracking` để cập nhật checklist không kích hoạt build APK. Hai nhánh code bên dưới là nơi phát triển thực tế.
 
 
+## Windows 1.0.0 version metadata correction — 18/12/2026
+- [x] Original 1.0.0 code CI [50197411737](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50197411737) success, but user reported internal app/MSI still 0.9.0. Root cause: `composeApp/Configuration/DesktopVersion.properties` remained VERSION_NAME=0.9.0, VERSION_CODE=60; artifact label alone had changed. Original artifact 17181674392 contains new code but old version metadata; avoid installing if upgrade detection fails.
+- [x] Version fix commit 217096229f98500dbdd2e42290b3d82031619111 sets VERSION_NAME=1.0.0 and VERSION_CODE=61. First workflow validation formatting failed before jobs (50200103617); corrected at `f809b1a83a2ba6d8224c1454b5b94fb46d548579`. No functional source, package name or MSI upgrade UUID changes. CI verifies final MSI filename and generated AppVersionConfig.
+- [ ] Corrected [CI 50200181880](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50200181880) in progress; verify artifact, then test install over 0.9.0 and About page, then runtime 1.0.0 checklist. Android unaffected.
+
 ## Windows 1.0.0 — 18/12/2026 — after device feedback
 - [x] 0.9.0 real test: KKPhim plays E23 and Android resume works, seek forward/back works, UI smooth. NguonC E23 no direct supported source; switching to KK did not update original private history/provider; Search playback lost position; player Episodes displayed "No episodes available" for both paths.
 - [x] Commit `030e7c0908ff4da1f7a1351f63710e980ed21542`, prep and main desktop branches fast-forwarded; [CI 50197411737](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50197411737) in progress. One build; Android 4.6.0 unchanged. No secrets/MSI identity changed.
