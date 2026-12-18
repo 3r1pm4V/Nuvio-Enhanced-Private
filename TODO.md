@@ -30,6 +30,8 @@
 - Windows SHA `e2051c0027d567267366935cb0cbdb94da48f76e`, [run 50218333946](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50218333946), in progress at check; artifact pending.
 - [ ] CI + runtime verify. Check Windows chooser now only KKPhim 12m56s and NguonC 8m12s if same-duration copies; retest Android after sync cycle, select KKPhim; test NguonC conflict fallback, ensure correct source/episode/position. No signing, DEX, backend or migration changes. 
 
+- [x] Android 4.7.1 user-confirmed runtime (18/12/2026): NguonC and KKPhim both display saved watch time and can be selected for normal playback. Treat Android 4.7.1 as current user-validated baseline. Exact timestamp equality, next-episode and restart were not explicitly confirmed. No Android code or build changes needed based on this feedback.
+
 ## Đọc trước khi tiếp tục (kể cả sau compact)
 - Đọc file này từ GitHub: https://github.com/3r1pm4V/Nuvio-Enhanced-Private/blob/project-tracking/TODO.md
 - Kiểm tra trạng thái thực tế của branch, commit, Actions và artifact; thông tin trạng thái có thể thay đổi kể từ lần cập nhật.
