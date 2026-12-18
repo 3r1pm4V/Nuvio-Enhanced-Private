@@ -1,6 +1,15 @@
 # Nuvio Enhanced — TODO & nhật ký bàn giao
 **Cập nhật:** 18/12/2026 (giờ Việt Nam). Đây là nguồn theo dõi chính cho cả Mobile và Desktop.
 
+## Windows 1.5.0 — 18/12/2026 — NguonC compatibility
+- Reviewed [NguonC-Downloader](https://github.com/NinhGhoster/NguonC-Downloader) (GPL-3.0) and [VietStream](https://github.com/henryhnguy/vietstream-nuvio-addon) (no license file identified). Static review only; no execution or copying of third-party extraction/decryption code. Both describe indirect/obfuscated stream resolution. A published downloader does not alone establish video authorization; provider-approved direct interface remains unverified.
+- [x] Independently support `server_data` catalog alias (VietStream server implementation accepts it), prefer nonempty `items`, preserve existing episode keys; recognize `link_embed` as non-playable embed alias. Synthetic tests for direct HLS and embed-only outcome using alternate fields.
+- [x] On NguonC embed-only/no-direct result, explicitly offer opening the provider's fixed HTTPS title page in the system browser; validate slug, never open arbitrary embed URLs, do not write history for browser sessions. User must select episode and seek manually; no native resume from external browser. The public title-page pattern is documented by NguonC-Downloader.
+- [x] KKPhim provider unchanged; no SkyStream, Python, yt-dlp, TLS downgrade, access-control bypass, database, signing, or Android changes.
+- [x] Desktop 1.5.0 (71) pushed fast-forward SHA `a1f2f0d3564cd330b27908fbba8dbd738f1c732f`, [run 50243576143](https://github.com/3r1pm4V/Nuvio-Desktop-Enhanced/actions/runs/50243576143) in progress; artifact pending.
+- [ ] CI and device test: confirm direct cases and alternate catalog shape where available; check website fallback; confirm KKPhim resume and episode list. NguonC embed-only native playback is NOT implemented or verified; further work needs a documented/authorized playback interface.
+
+
 ## Android 4.7.2 / Windows 1.4.0 — 18/12/2026 — confirmed resume regression
 - User confirms Android receives Windows history, but resumes the older Android position. Same title/episode in NguonC plays on Android 4.7.1; Windows 1.4.0 shows Embed-only / No direct HTTPS playback source.
 - [x] Identified concrete bug: `resolveStreamResumeState` always preferred stored local playback entry over the launch position selected in `Cs3AndroidHistoryResumeDialog`. The dialog itself could silently substitute newer local position. Both are corrected for explicitly confirmed scoped CS3 rows only.
