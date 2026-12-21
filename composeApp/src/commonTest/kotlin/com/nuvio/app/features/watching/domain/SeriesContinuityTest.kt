@@ -413,4 +413,38 @@ class SeriesContinuityTest {
         assertEquals("Next Up • S2 E2", action.label)
         assertEquals("show:2:2", action.videoId)
     }
+
+    @Test
+    fun decideSeriesPrimaryAction_advances_to_next_cs3_episode_after_completion() {
+        val cs3Show = WatchingContentRef(
+            type = "series",
+            id = "cs3local:" + "a".repeat(64),
+        )
+        val ep1Id = "cs3local:" + "1".repeat(64)
+        val ep2Id = "cs3local:" + "2".repeat(64)
+        val cs3Episodes = listOf(
+            WatchingReleasedEpisode(videoId = ep1Id, seasonNumber = 1, episodeNumber = 1, title = "Ep 1", releasedDate = "2026-01-01"),
+            WatchingReleasedEpisode(videoId = ep2Id, seasonNumber = 1, episodeNumber = 2, title = "Ep 2", releasedDate = "2026-01-08"),
+        )
+        val action = decideSeriesPrimaryAction(
+            content = cs3Show,
+            episodes = cs3Episodes,
+            progressRecords = listOf(
+                WatchingProgressRecord(
+                    content = cs3Show,
+                    videoId = ep1Id,
+                    seasonNumber = 1,
+                    episodeNumber = 1,
+                    lastUpdatedEpochMs = 500L,
+                    isCompleted = true,
+                ),
+            ),
+            watchedRecords = emptyList(),
+            todayIsoDate = "2026-03-30",
+        )
+
+        assertNotNull(action)
+        assertEquals("Next Up • S1 E2", action.label)
+        assertEquals(ep2Id, action.videoId)
+    }
 }
