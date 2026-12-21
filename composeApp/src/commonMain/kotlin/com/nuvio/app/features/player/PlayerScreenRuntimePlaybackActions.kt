@@ -400,6 +400,9 @@ internal fun PlayerScreenRuntime.flushWatchProgress(
         session = playbackSession,
         snapshot = playbackSnapshot,
     )
+    if (CloudStreamSessionRoutes.isRoute(parentMetaId) || CloudStreamSessionRoutes.isRoute(playbackSession.videoId)) {
+        com.nuvio.app.features.cloudstream.Cs3HistorySync.requestImmediateSync()
+    }
 }
 
 internal fun PlayerScreenRuntime.scheduleProgressSyncAfterSeek() {

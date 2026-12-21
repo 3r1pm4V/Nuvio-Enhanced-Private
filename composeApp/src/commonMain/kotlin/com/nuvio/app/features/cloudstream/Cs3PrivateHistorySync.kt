@@ -17,6 +17,7 @@ import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -47,6 +48,12 @@ internal object Cs3HistorySync {
     private var jobScope: String? = null
     // If the OS vault cannot be cleared, block restoration in this process and report the failure.
     private val blocked = mutableSetOf<String>()
+
+    private val syncWakeup = Channel<Unit>(Channel.CONFLATED)
+
+    internal fun requestImmediateSync() {
+        syncWakeup.trySend(Unit)
+    }
 
     internal fun activeScope(profileId: Int): String? {
         val user = AuthRepository.state.value as? AuthState.Authenticated ?: return null
@@ -258,7 +265,8 @@ internal object Cs3HistorySync {
                         val latest = pull(created, scope)
                         if (activeScope(profileId) == scope) {
                             val suffix = if (sessionStored) "" else " · session not saved"
-                            _state.value = Cs3HistoryState("Synced · ${latest.size} history entries$suffix", true, scope, latest)
+                            val nextState = Cs3HistoryState("Synced · ${latest.size} history entries$suffix", true, scope, latest)
+                            if (_state.value != nextState) _state.value = nextState
                         }
                     }
                 } catch (timeout: TimeoutCancellationException) {
@@ -273,7 +281,9 @@ internal object Cs3HistorySync {
                     catch (_: Exception) { /* Optional plugin sync must not interrupt watch history. */ }
                 }
                 val untilRefresh = refreshAtMs - issued.elapsedNow().inWholeMilliseconds
-                delay(untilRefresh.coerceIn(1_000L, 60_000L))
+                withTimeoutOrNull(untilRefresh.coerceIn(1_000L, 180_000L)) {
+                    syncWakeup.receive()
+                }
             }
         } finally {
             withContext(NonCancellable) {
