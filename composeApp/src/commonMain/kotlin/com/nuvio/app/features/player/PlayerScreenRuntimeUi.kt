@@ -224,7 +224,12 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 if (selectedPlayerQualityId == null) activePlaybackSourceUrl = resolvingSourceUrl
             } else {
                 playerQualityState = resolved
-                activePlaybackSourceUrl = resolved.playbackUrlFor(null) ?: resolvingSourceUrl
+                val candidateUrl = resolved.playbackUrlFor(null) ?: resolvingSourceUrl
+                activePlaybackSourceUrl = HlsAdFilterProxy.resolvePlaybackUrl(
+                    url = candidateUrl,
+                    streamType = activeStreamType,
+                    requestHeaders = resolvingHeaders,
+                )
             }
             InAppLogger.info(
                 "Player/Quality",
