@@ -1,6 +1,8 @@
 package com.nuvio.app.core.performance
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 internal enum class DevicePerformanceMode { AUTO, LITE, BALANCED, PERFORMANCE }
 
@@ -64,6 +66,7 @@ internal object DevicePerformanceBudget {
     var selectedMode: DevicePerformanceMode = DevicePerformanceMode.AUTO
         private set
 
+    val effectiveModeFlow: StateFlow<DevicePerformanceMode> = mode.asStateFlow()
     val effectiveMode: DevicePerformanceMode get() = mode.value
     val isConstrained: Boolean get() = effectiveMode == DevicePerformanceMode.LITE
     val allowsRealtimeBackdrop: Boolean get() = realtimeBackdrop.value

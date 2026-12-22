@@ -81,9 +81,13 @@ fun nextReleasedEpisodeAfter(
     )
     val watchedVideoId = buildPlaybackVideoId(content, seasonNumber, episodeNumber)
     var watchedIndex = sortedEpisodes.indexOfFirst { episode ->
-        (seasonNumber != null && episodeNumber != null &&
-            episode.seasonNumber == seasonNumber && episode.episodeNumber == episodeNumber) ||
-            buildPlaybackVideoId(content, episode.seasonNumber, episode.episodeNumber, episode.videoId) == watchedVideoId
+        buildPlaybackVideoId(content, episode.seasonNumber, episode.episodeNumber, episode.videoId) == watchedVideoId
+    }
+    if (watchedIndex < 0 && seasonNumber != null && episodeNumber != null) {
+        val targetSeason = normalizeSeasonNumber(seasonNumber)
+        watchedIndex = sortedEpisodes.indexOfFirst { episode ->
+            normalizeSeasonNumber(episode.seasonNumber) == targetSeason && episode.episodeNumber == episodeNumber
+        }
     }
 
     // Fallback: if the seed wasn't found by season+episode (anime with absolute

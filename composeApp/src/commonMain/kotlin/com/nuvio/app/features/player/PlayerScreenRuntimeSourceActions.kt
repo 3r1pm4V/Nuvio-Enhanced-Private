@@ -826,7 +826,11 @@ internal fun PlayerScreenRuntime.selectPlayerQuality(qualityId: String?) {
         activePlaybackSourceUrl = null
         scope.launch {
             val filtered = HlsAdFilterProxy.resolvePlaybackUrl(rawUrl, streamTypeSnapshot, headersSnapshot)
-            if (selectedPlayerQualityId == requestedId && activeSourceUrl == sourceSnapshot) {
+            if (selectedPlayerQualityId == requestedId &&
+                activeSourceUrl == sourceSnapshot &&
+                activeSourceHeaders == headersSnapshot &&
+                activeStreamType == streamTypeSnapshot
+            ) {
                 activePlaybackSourceUrl = filtered
             }
         }

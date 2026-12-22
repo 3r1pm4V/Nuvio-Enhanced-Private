@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import coil3.PlatformContext
@@ -54,10 +56,11 @@ internal fun PosterRowImagePrefetchEffect(
     state: LazyListState,
     targets: List<PosterPrefetchTarget?>,
 ) {
-    if (DevicePerformanceBudget.isConstrained || targets.isEmpty() || !LocalScreenActive.current) return
+    val effectiveMode by DevicePerformanceBudget.effectiveModeFlow.collectAsState()
+    if (effectiveMode == DevicePerformanceMode.LITE || targets.isEmpty() || !LocalScreenActive.current) return
     val aheadCount = when {
         LocalReducedMotion.current -> 2
-        DevicePerformanceBudget.effectiveMode == DevicePerformanceMode.BALANCED -> 3
+        effectiveMode == DevicePerformanceMode.BALANCED -> 3
         else -> ShelfImagePrefetchAheadCount
     }
     val platformContext = LocalPlatformContext.current

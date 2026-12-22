@@ -17,6 +17,7 @@ import kotlin.time.Duration.Companion.minutes
 // persisted under the active profile. The id contains neither URL nor plugin data.
 internal object CloudStreamSessionRoutes {
     private const val PREFIX = "cs3local:"
+    private val hex64Pattern = Regex("[0-9a-f]{64}")
     private const val MAX_TITLES = 128
     private const val MAX_ENTRIES = 4096
     private const val MAX_PAYLOAD_BYTES = 4 * 1024 * 1024
@@ -115,7 +116,7 @@ internal object CloudStreamSessionRoutes {
 
     fun bindHistoryResult(expectedToken: String, scope: String, parentId: String, videoId: String,
                     titleKey: String, episodeKey: String): HistoryBindResult = synchronized(lock) {
-        if (token != expectedToken || profile == null || !writable || listOf(scope, titleKey, episodeKey).any { !Regex("[0-9a-f]{64}").matches(it) }) return@synchronized HistoryBindResult.FAILED
+        if (token != expectedToken || profile == null || !writable || listOf(scope, titleKey, episodeKey).any { !hex64Pattern.matches(it) }) return@synchronized HistoryBindResult.FAILED
         val parent = snapshot.entries[parentId] ?: return@synchronized HistoryBindResult.FAILED
         val video = snapshot.entries[videoId] ?: return@synchronized HistoryBindResult.FAILED
         if (parent.playbackOnly || (videoId != parentId && (!video.playbackOnly || video.parentId != parentId || video.providerId != parent.providerId))) return@synchronized HistoryBindResult.FAILED

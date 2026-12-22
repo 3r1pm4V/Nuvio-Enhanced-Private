@@ -97,9 +97,11 @@ private fun cleanLabel(value: String?, max: Int): String? = value?.trim()?.take(
 
 // Restrict to ordinary HTTPS image paths, never share query parameters or credentials.
 private val artworkPattern = Regex("https://[A-Za-z0-9.-]+/[A-Za-z0-9_./%+~@!(),=-]+", RegexOption.IGNORE_CASE)
+private val artworkHostPattern = Regex("[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
+private val historyWhitespaceRegex = Regex("\\s+")
 private fun publicArtwork(value: String?): String? = value?.takeIf {
     it.length <= 500 && artworkPattern.matches(it) &&
-        Regex("[A-Za-z0-9.-]+\\.[A-Za-z]{2,}").matches(it.substringAfter("://").substringBefore('/')) &&
+        artworkHostPattern.matches(it.substringAfter("://").substringBefore('/')) &&
         listOf(".local", ".internal", ".lan", ".localhost").none { suffix ->
             it.substringAfter("://").substringBefore('/').endsWith(suffix, ignoreCase = true)
         } &&
@@ -180,7 +182,7 @@ internal fun groupCs3ContinueWatching(
     items.forEachIndexed { index, item ->
         val cs3 = Cs3HistoryIdentity.isPorted(item.parentMetaId) ||
             Cs3HistoryIdentity.isLocal(item.parentMetaId) || Cs3HistoryIdentity.isDisplay(item.parentMetaId)
-        val title = item.title.trim().replace(Regex("\\s+"), " ").lowercase()
+        val title = item.title.trim().replace(historyWhitespaceRegex, " ").lowercase()
         val canGroup = cs3 && !item.isNextUp && !item.isReleaseAlert &&
             title.isNotBlank() && !title.startsWith("cs3") &&
             ((item.parentMetaType == "series" && item.seasonNumber != null && item.episodeNumber != null) ||
@@ -222,7 +224,7 @@ private fun cs3ContinueWatchingProvider(
         Cs3HistoryIdentity.isPorted(item.parentMetaId) -> item.parentMetaId.substringAfter(':').substringBefore(':')
         else -> entries.firstOrNull { it.parentMetaId == item.parentMetaId && it.videoId == item.videoId }?.providerName
     }
-    return when (val normalized = provider?.trim()?.lowercase()?.replace(Regex("\\s+"), " ")) {
+    return when (val normalized = provider?.trim()?.lowercase()?.replace(historyWhitespaceRegex, " ")) {
         "kkphim", "kk phim" -> "kkphim"
         "nguonc", "nguồn c", "nguon c" -> "nguonc"
         else -> normalized?.takeIf { it.isNotBlank() }

@@ -304,6 +304,7 @@ internal object Cs3HistorySync {
         job = null
         jobScope = null
         oldJob?.cancelAndJoin()
+        lastSyncMark = null
         while (syncWakeup.tryReceive().isSuccess) { /* drain stale wakeup */ }
         _state.value = Cs3HistoryState()
     }
