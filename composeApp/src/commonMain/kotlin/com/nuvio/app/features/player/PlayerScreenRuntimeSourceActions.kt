@@ -814,7 +814,25 @@ internal fun PlayerScreenRuntime.saveDirectStreamForReuse(
 internal fun PlayerScreenRuntime.selectPlayerQuality(qualityId: String?) {
     selectedPlayerQualityId = qualityId.takeUnless { it == PlayerQualityAutoId }
     val selectedVariant = playerQualityState.selectedVariantFor(selectedPlayerQualityId)
-    activePlaybackSourceUrl = playerQualityState.playbackUrlFor(selectedPlayerQualityId) ?: activeSourceUrl
+    val rawUrl = playerQualityState.playbackUrlFor(selectedPlayerQualityId) ?: activeSourceUrl
+    val requestedId = selectedPlayerQualityId
+    val sourceSnapshot = activeSourceUrl
+    val headersSnapshot = activeSourceHeaders
+    val streamTypeSnapshot = activeStreamType
+    val isHls = !isLiveTvPlayback && activeTorrentInfoHash == null && activeSourceAudioUrl == null &&
+        (streamTypeSnapshot.equals("hls", ignoreCase = true) ||
+            rawUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true))
+    if (isHls && rawUrl.startsWith("https://", ignoreCase = true)) {
+        activePlaybackSourceUrl = null
+        scope.launch {
+            val filtered = HlsAdFilterProxy.resolvePlaybackUrl(rawUrl, streamTypeSnapshot, headersSnapshot)
+            if (selectedPlayerQualityId == requestedId && activeSourceUrl == sourceSnapshot) {
+                activePlaybackSourceUrl = filtered
+            }
+        }
+    } else {
+        activePlaybackSourceUrl = rawUrl
+    }
     playbackSnapshot = playbackSnapshot.copy(
         isLoading = true,
         videoWidth = 0,

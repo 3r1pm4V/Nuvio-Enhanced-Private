@@ -50,9 +50,13 @@ internal object Cs3HistorySync {
     private val blocked = mutableSetOf<String>()
 
     private val syncWakeup = Channel<Unit>(Channel.CONFLATED)
+    @Volatile private var lastSyncMark: TimeSource.Monotonic.ValueTimeMark? = null
 
     internal fun requestImmediateSync() {
-        syncWakeup.trySend(Unit)
+        val elapsed = lastSyncMark?.elapsedNow()?.inWholeMilliseconds
+        if (elapsed == null || elapsed >= 20_000L) {
+            syncWakeup.trySend(Unit)
+        }
     }
 
     internal fun activeScope(profileId: Int): String? {
@@ -280,6 +284,7 @@ internal object Cs3HistorySync {
                     catch (cancelled: CancellationException) { throw cancelled }
                     catch (_: Exception) { /* Optional plugin sync must not interrupt watch history. */ }
                 }
+                lastSyncMark = TimeSource.Monotonic.markNow()
                 val untilRefresh = refreshAtMs - issued.elapsedNow().inWholeMilliseconds
                 withTimeoutOrNull(untilRefresh.coerceIn(1_000L, 180_000L)) {
                     syncWakeup.receive()
@@ -299,6 +304,7 @@ internal object Cs3HistorySync {
         job = null
         jobScope = null
         oldJob?.cancelAndJoin()
+        while (syncWakeup.tryReceive().isSuccess) { /* drain stale wakeup */ }
         _state.value = Cs3HistoryState()
     }
 
