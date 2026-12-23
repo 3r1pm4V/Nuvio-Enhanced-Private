@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -89,8 +90,11 @@ private fun DebugLogsSection(isTablet: Boolean) {
                 (selectedLevel == ALL_FILTER_VALUE || entry.level.label == selectedLevel)
         }
     }
-    val logText = remember(filteredEntries) {
-        filteredEntries.takeLast(MAX_DISPLAYED_LOG_LINES).joinToString(separator = "\n") { it.line }
+    val displayedEntries = remember(filteredEntries) {
+        filteredEntries.takeLast(MAX_DISPLAYED_LOG_LINES)
+    }
+    val logText = remember(displayedEntries) {
+        displayedEntries.joinToString(separator = "\n") { it.line }
     }
     val viewerText = when {
         logEntries.isEmpty() -> stringResource(Res.string.settings_advanced_debugging_empty)

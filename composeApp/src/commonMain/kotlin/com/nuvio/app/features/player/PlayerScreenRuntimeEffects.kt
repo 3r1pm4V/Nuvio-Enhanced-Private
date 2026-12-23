@@ -818,6 +818,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             skipIntervalDismissed = true
             notification?.let { NuvioToastController.show(it, AUTO_SKIP_NOTIFICATION_DURATION_MS) }
         }
+        }
     }
 
     LaunchedEffect(
@@ -927,8 +928,9 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         } else if (!shouldShow) {
             showNextEpisodeCard = false
         }
-        }
-    }, playerSettingsUiState.movieRecommendationsEnabled, playerMeta?.id, playerMeta?.moreLikeThisSource) {
+    }
+
+    LaunchedEffect(isMoviePlayback, playerSettingsUiState.movieRecommendationsEnabled, playerMeta?.id, playerMeta?.moreLikeThisSource) {
         val meta = playerMeta
         if (!isMoviePlayback || !playerSettingsUiState.movieRecommendationsEnabled || meta == null || meta.id != parentMetaId) {
             playerMoreLikeThis = null
