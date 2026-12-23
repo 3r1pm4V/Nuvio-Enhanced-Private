@@ -68,23 +68,30 @@ private fun DebugLogsSection(isTablet: Boolean) {
     var selectedCategory by rememberSaveable { mutableStateOf(ALL_FILTER_VALUE) }
     var selectedLevel by rememberSaveable { mutableStateOf(ALL_FILTER_VALUE) }
 
-    val categoryOptions = buildList {
-        add(ALL_FILTER_VALUE)
-        addAll(logEntries.map { it.category }.distinct().sorted())
-        if (selectedCategory != ALL_FILTER_VALUE && selectedCategory !in this) {
-            add(selectedCategory)
+    val categoryOptions = remember(logEntries, selectedCategory) {
+        buildList {
+            add(ALL_FILTER_VALUE)
+            addAll(logEntries.map { it.category }.distinct().sorted())
+            if (selectedCategory != ALL_FILTER_VALUE && selectedCategory !in this) {
+                add(selectedCategory)
+            }
         }
     }
-    val levelOptions = buildList {
-        add(ALL_FILTER_VALUE)
-        addAll(InAppLogLevel.values().map { it.label })
+    val levelOptions = remember {
+        buildList {
+            add(ALL_FILTER_VALUE)
+            addAll(InAppLogLevel.values().map { it.label })
+        }
     }
-    val filteredEntries = logEntries.filter { entry ->
-        (selectedCategory == ALL_FILTER_VALUE || entry.category == selectedCategory) &&
-            (selectedLevel == ALL_FILTER_VALUE || entry.level.label == selectedLevel)
+    val filteredEntries = remember(logEntries, selectedCategory, selectedLevel) {
+        logEntries.filter { entry ->
+            (selectedCategory == ALL_FILTER_VALUE || entry.category == selectedCategory) &&
+                (selectedLevel == ALL_FILTER_VALUE || entry.level.label == selectedLevel)
+        }
     }
-    val displayedEntries = filteredEntries.takeLast(MAX_DISPLAYED_LOG_LINES)
-    val logText = displayedEntries.joinToString(separator = "\n") { it.line }
+    val logText = remember(filteredEntries) {
+        filteredEntries.takeLast(MAX_DISPLAYED_LOG_LINES).joinToString(separator = "\n") { it.line }
+    }
     val viewerText = when {
         logEntries.isEmpty() -> stringResource(Res.string.settings_advanced_debugging_empty)
         filteredEntries.isEmpty() -> stringResource(Res.string.settings_advanced_debugging_no_filter_matches)

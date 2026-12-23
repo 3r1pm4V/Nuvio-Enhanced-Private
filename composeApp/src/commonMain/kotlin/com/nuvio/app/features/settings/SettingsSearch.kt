@@ -1338,6 +1338,8 @@ private fun SettingsSearchEmptyState(isTablet: Boolean) {
     }
 }
 
+private val settingsSearchWhitespaceRegex = Regex("\\s+")
+
 private fun settingsSearchResults(
     query: String,
     entries: List<SettingsSearchEntry>,
@@ -1345,7 +1347,7 @@ private fun settingsSearchResults(
     val terms = query
         .trim()
         .lowercase()
-        .split(Regex("\\s+"))
+        .split(settingsSearchWhitespaceRegex)
         .filter { it.isNotBlank() }
 
     if (terms.isEmpty()) return emptyList()

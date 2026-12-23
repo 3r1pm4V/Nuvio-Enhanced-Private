@@ -219,12 +219,14 @@ internal fun mpvDirectErrorMessage(
     return prependMpvStatusExplanation(statusExplanation, chosen.joinToString("\n"), fallback)
 }
 
+private val MPV_PREFIX_BRACKET_REGEX = Regex("^\\[[^\\]]+]\\s*")
+
 private fun mpvDisplayDetail(line: String): String? {
     if (MPV_HTTP_ERROR_REGEX.containsMatchIn(line)) return null
     if (line.contains("ytdl_hook", ignoreCase = true)) return null
     val stripped = line
         .replace(MPV_URL_REGEX, "")
-        .replace(Regex("^\\[[^\\]]+]\\s*"), "")
+        .replace(MPV_PREFIX_BRACKET_REGEX, "")
         .replace(MPV_FFMPEG_ADDR_REGEX, "")
         .trim()
         .trimEnd('?', ':', '-')

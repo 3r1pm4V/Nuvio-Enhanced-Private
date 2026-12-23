@@ -1260,10 +1260,15 @@ internal fun PlayerSeekBar(
     val chapterMarks = remember(chapters, durationMs) { chapters.chapterMarkFractions(durationMs) }
     val seekDescription = stringResource(Res.string.player_seek_position)
     val seekState = remember(seekDurationMs) { SliderState(trackRange = 0f..seekDurationMs.toFloat()) }
-    seekState.value = displayedPositionMs.coerceIn(0L, seekDurationMs).toFloat()
+    val targetSeekValue = displayedPositionMs.coerceIn(0L, seekDurationMs).toFloat()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val isDragged by interactionSource.collectIsDraggedAsState()
+    androidx.compose.runtime.SideEffect {
+        if (!isPressed && !isDragged && seekState.value != targetSeekValue) {
+            seekState.value = targetSeekValue
+        }
+    }
     ReportTimelineTouch(durationMs > 0L && (isPressed || isDragged), onTouchChange)
     Column(modifier = modifier) {
         Box {
@@ -1479,7 +1484,12 @@ internal fun LockedPlayerOverlay(
                 val lockedSliderState = remember(lockedSeekDurationMs) {
                     SliderState(trackRange = 0f..lockedSeekDurationMs.toFloat())
                 }
-                lockedSliderState.value = displayedPositionMs.coerceIn(0L, lockedSeekDurationMs).toFloat()
+                val targetLockedValue = displayedPositionMs.coerceIn(0L, lockedSeekDurationMs).toFloat()
+                androidx.compose.runtime.SideEffect {
+                    if (lockedSliderState.value != targetLockedValue) {
+                        lockedSliderState.value = targetLockedValue
+                    }
+                }
                 Slider(
                     state = lockedSliderState,
                     modifier = Modifier

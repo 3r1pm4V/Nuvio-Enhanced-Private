@@ -137,27 +137,40 @@ object InAppLogger {
         return if (message.isBlank()) type else "$type: $message"
     }
 
+    private val logLock = Any()
+
     fun dump(): String = entries.value.joinToString(separator = "\n") { it.line }
 
     fun clear() {
-        _entries.value = emptyList()
-        syncLines(emptyList())
-    }
-
-    private fun appendEntry(entry: InAppLogEntry) {
-        _entries.update { current ->
-            val updated = if (current.size < maxLines) {
-                current + entry
-            } else {
-                current.drop(current.size - maxLines + 1) + entry
-            }
-            syncLines(updated)
-            updated
+        synchronized(logLock) {
+            _entries.value = emptyList()
+            _lines.value = emptyList()
         }
     }
 
-    private fun syncLines(entries: List<InAppLogEntry>) {
-        _lines.value = entries.map { it.line }
+    private fun appendEntry(entry: InAppLogEntry) {
+        synchronized(logLock) {
+            val current = _entries.value
+            val updated = if (current.size < maxLines) {
+                current + entry
+            } else {
+                val trimmed = current.toMutableList()
+                trimmed.subList(0, current.size - maxLines + 1).clear()
+                trimmed.add(entry)
+                trimmed
+            }
+            _entries.value = updated
+            val currentLines = _lines.value
+            val updatedLines = if (currentLines.size < maxLines) {
+                currentLines + entry.line
+            } else {
+                val trimmedLines = currentLines.toMutableList()
+                trimmedLines.subList(0, currentLines.size - maxLines + 1).clear()
+                trimmedLines.add(entry.line)
+                trimmedLines
+            }
+            _lines.value = updatedLines
+        }
     }
 
     private fun deriveCategory(tag: String): String {

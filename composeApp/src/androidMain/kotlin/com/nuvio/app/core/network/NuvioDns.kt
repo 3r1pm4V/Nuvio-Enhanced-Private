@@ -46,6 +46,12 @@ internal object NuvioDns : Dns {
         if (answer.addresses.isEmpty()) {
             throw UnknownHostException("$hostname has no address (DNS over HTTPS via ${current.displayName})")
         }
+        if (cache.size >= 256) {
+            cache.entries.removeIf { it.value.expiresAtMs <= now }
+            if (cache.size >= 256) {
+                cache.clear()
+            }
+        }
         cache[key] = CachedLookup(answer.addresses, now + answer.ttlSeconds.coerceIn(60L, 3_600L) * 1_000L)
         return answer.addresses
     }

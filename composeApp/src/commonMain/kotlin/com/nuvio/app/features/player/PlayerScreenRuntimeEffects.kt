@@ -741,22 +741,25 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
     }
 
     LaunchedEffect(
-        playbackSnapshot.positionMs, playbackSnapshot.durationMs, playbackSnapshot.isPlaying, skipIntervals,
+        skipIntervals,
         playerSettingsUiState.autoSkipSegmentTypes,
-        playerSettingsUiState.skipIntroEnabled, isScrubbingTimeline, initialSeekApplied,
+        playerSettingsUiState.skipIntroEnabled,
+        isScrubbingTimeline,
+        initialSeekApplied,
         lastManualSkipSeekPositions,
     ) {
+        androidx.compose.runtime.snapshotFlow { playbackSnapshot }.collect { snapshot ->
         recomputeChapterSkipIntervalsIfNeeded()
-        if (skipIntervals.isEmpty() || playbackSnapshot.discExtraPlaying) {
+        if (skipIntervals.isEmpty() || snapshot.discExtraPlaying) {
             activeSkipInterval = null
-            return@LaunchedEffect
+            return@collect
         }
-        val positionSec = playbackSnapshot.positionMs / 1000.0
+        val positionSec = snapshot.positionMs / 1000.0
         lastManualSkipSeekPositions?.let { (fromMs, toMs) ->
             autoSkippedIntervals += skipIntervals.intervalsAtSeekPositions(fromMs, toMs)
         }
         val offsetSeconds = playerSettingsUiState.skipIntroOffsetSeconds
-        val durationMs = playbackSnapshot.durationMs
+        val durationMs = snapshot.durationMs
         val eligible = skipIntervals.mapNotNull { interval ->
             if (!interval.isEligibleForSkipButton(positionSec, offsetSeconds)) return@mapNotNull null
             val action = interval.internalSkipAction(skipIntervals, durationMs) ?: return@mapNotNull null
@@ -792,7 +795,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         val controller = playerController
         val autoSkip = if (controller != null &&
             isControllerOnActivePlayback() &&
-            playerSettingsUiState.skipIntroEnabled && playbackSnapshot.isPlaying &&
+            playerSettingsUiState.skipIntroEnabled && snapshot.isPlaying &&
             !isScrubbingTimeline && initialSeekApplied && !isPartyControlLocked
         ) {
             eligible.filter { (interval, _) ->
@@ -924,9 +927,8 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         } else if (!shouldShow) {
             showNextEpisodeCard = false
         }
-    }
-
-    LaunchedEffect(isMoviePlayback, playerSettingsUiState.movieRecommendationsEnabled, playerMeta?.id, playerMeta?.moreLikeThisSource) {
+        }
+    }, playerSettingsUiState.movieRecommendationsEnabled, playerMeta?.id, playerMeta?.moreLikeThisSource) {
         val meta = playerMeta
         if (!isMoviePlayback || !playerSettingsUiState.movieRecommendationsEnabled || meta == null || meta.id != parentMetaId) {
             playerMoreLikeThis = null
@@ -943,9 +945,6 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
     }
 
     LaunchedEffect(
-        playbackSnapshot.positionMs,
-        playbackSnapshot.durationMs,
-        playbackSnapshot.isEnded,
         errorMessage,
         playerMeta?.moreLikeThis,
         playerMoreLikeThis,
@@ -958,16 +957,19 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             movieRecommendationStage = 0
             return@LaunchedEffect
         }
-        val stage = PlayerNextEpisodeRules.movieRecommendationStage(
-            positionMs = playbackSnapshot.positionMs,
-            durationMs = playbackSnapshot.durationMs,
-            isEnded = playbackSnapshot.isEnded,
-        )
-        if (stage == 0 && movieRecommendationDismissedStage != 0) {
-            movieRecommendationDismissedStage = 0
+        androidx.compose.runtime.snapshotFlow {
+            PlayerNextEpisodeRules.movieRecommendationStage(
+                positionMs = playbackSnapshot.positionMs,
+                durationMs = playbackSnapshot.durationMs,
+                isEnded = playbackSnapshot.isEnded,
+            )
+        }.collect { stage ->
+            if (stage == 0 && movieRecommendationDismissedStage != 0) {
+                movieRecommendationDismissedStage = 0
+            }
+            movieRecommendationStage = stage
+            showMovieRecommendationCard = stage > movieRecommendationDismissedStage
         }
-        movieRecommendationStage = stage
-        showMovieRecommendationCard = stage > movieRecommendationDismissedStage
     }
 }
 

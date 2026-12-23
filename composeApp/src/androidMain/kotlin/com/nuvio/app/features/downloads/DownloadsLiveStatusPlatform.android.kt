@@ -134,7 +134,7 @@ internal actual object DownloadsLiveStatusPlatform {
                     .setPriority(NotificationCompat.PRIORITY_LOW)
                     .addAction(
                         0,
-                        runBlocking { getString(Res.string.compose_action_pause) },
+                        cachedStaticLabels().pause,
                         buildActionPendingIntent(
                             context = context,
                             action = DownloadsNotificationActionReceiver.actionPause,
@@ -168,7 +168,7 @@ internal actual object DownloadsLiveStatusPlatform {
                     .setProgress(0, 0, false)
                     .addAction(
                         0,
-                        runBlocking { getString(Res.string.action_resume) },
+                        cachedStaticLabels().resume,
                         buildActionPendingIntent(
                             context = context,
                             action = DownloadsNotificationActionReceiver.actionResume,
@@ -196,22 +196,14 @@ internal actual object DownloadsLiveStatusPlatform {
             }
 
             DownloadStatus.Paused -> runBlocking { getString(Res.string.downloads_live_paused, detail) }
-            DownloadStatus.Failed -> item.errorMessage?.takeIf { it.isNotBlank() } ?: runBlocking { getString(Res.string.downloads_live_failed) }
-            DownloadStatus.Completed -> runBlocking { getString(Res.string.downloads_live_completed) }
+            DownloadStatus.Failed -> item.errorMessage?.takeIf { it.isNotBlank() } ?: cachedStaticLabels().failed
+            DownloadStatus.Completed -> cachedStaticLabels().completed
         }
     }
 
     private fun formatBytes(bytes: Long): String {
         val safe = bytes.coerceAtLeast(0L).toDouble()
-        val units = runBlocking {
-            arrayOf(
-                getString(Res.string.unit_bytes_b),
-                getString(Res.string.unit_bytes_kb),
-                getString(Res.string.unit_bytes_mb),
-                getString(Res.string.unit_bytes_gb),
-                getString(Res.string.unit_bytes_tb),
-            )
-        }
+        val units = cachedStaticLabels().byteUnits
         var value = safe
         var unitIndex = 0
         while (value >= 1024.0 && unitIndex < units.lastIndex) {
@@ -223,6 +215,39 @@ internal actual object DownloadsLiveStatusPlatform {
         } else {
             "${"%.1f".format(value)} ${units[unitIndex]}"
         }
+    }
+
+    private class StaticLabels(
+        val localeTag: String,
+        val pause: String,
+        val resume: String,
+        val failed: String,
+        val completed: String,
+        val byteUnits: Array<String>,
+    )
+
+    @Volatile
+    private var staticLabelsCache: StaticLabels? = null
+
+    private fun cachedStaticLabels(): StaticLabels {
+        val localeTag = java.util.Locale.getDefault().toLanguageTag()
+        staticLabelsCache?.takeIf { it.localeTag == localeTag }?.let { return it }
+        return runBlocking {
+            StaticLabels(
+                localeTag = localeTag,
+                pause = getString(Res.string.compose_action_pause),
+                resume = getString(Res.string.action_resume),
+                failed = getString(Res.string.downloads_live_failed),
+                completed = getString(Res.string.downloads_live_completed),
+                byteUnits = arrayOf(
+                    getString(Res.string.unit_bytes_b),
+                    getString(Res.string.unit_bytes_kb),
+                    getString(Res.string.unit_bytes_mb),
+                    getString(Res.string.unit_bytes_gb),
+                    getString(Res.string.unit_bytes_tb),
+                ),
+            )
+        }.also { staticLabelsCache = it }
     }
 
     private fun progressPercent(item: DownloadItem): Int {

@@ -77,7 +77,8 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         }.getOrDefault(DevicePerformanceMode.AUTO)
         DevicePerformanceBudget.configure(manager?.isLowRamDevice == true, info.totalMem, Build.VERSION.SDK_INT, selected)
         DevicePerformanceBudget.installPreferenceWriter { mode ->
-            preferences.edit().putString("mode", mode.name).commit()
+            preferences.edit().putString("mode", mode.name).apply()
+            true
         }
     }
 

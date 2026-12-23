@@ -77,12 +77,15 @@ internal class AniListProjection(
     }.mapValues { (_, ids) -> ids.sortedWith(compareBy({ startDateKey(it) }, { it })) }
 
     private val seasonNumberByMediaId: Map<Long, Int?> = buildMap {
+        val orderedByContentKey = HashMap<String, List<Long>>()
         contentIdByMediaId.forEach { (mediaId, contentId) ->
             val media = entryByMediaId[mediaId]?.media ?: return@forEach
             val mapping = mappingByMediaId[mediaId] ?: return@forEach
-            val group = aliasGroups[contentId.lowercase()].orEmpty()
-            val ordered = group.filter { id ->
-                entryByMediaId[id]?.media?.format?.uppercase() in ANILIST_SEASON_FORMATS
+            val contentKey = contentId.lowercase()
+            val ordered = orderedByContentKey.getOrPut(contentKey) {
+                aliasGroups[contentKey].orEmpty().filter { id ->
+                    entryByMediaId[id]?.media?.format?.uppercase() in ANILIST_SEASON_FORMATS
+                }
             }
             val season = when {
                 media.isMovie -> null

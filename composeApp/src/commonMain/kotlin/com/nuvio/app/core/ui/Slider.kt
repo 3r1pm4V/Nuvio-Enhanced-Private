@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +40,9 @@ fun Slider(
 ) {
     val tokens = MaterialTheme.nuvio
     val state = remember(valueRange, steps) { SliderState(steps = steps, trackRange = valueRange) }
-    state.value = value
+    SideEffect {
+        if (state.value != value) state.value = value
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val thumbColor = when {

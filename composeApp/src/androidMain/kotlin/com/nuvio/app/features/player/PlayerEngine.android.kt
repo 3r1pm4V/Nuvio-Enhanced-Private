@@ -1993,7 +1993,9 @@ private fun LibmpvPlayerSurface(
 
     DisposableEffect(playerViewRef, nowPlayingController) {
         val view = playerViewRef ?: return@DisposableEffect onDispose {}
+        val lastTimePosDispatchMs = java.util.concurrent.atomic.AtomicLong(0L)
         fun dispatchSnapshot(updateKeepScreenOn: Boolean = false) {
+            lastTimePosDispatchMs.set(android.os.SystemClock.elapsedRealtime())
             coroutineScope.launch(Dispatchers.Main.immediate) {
                 val snapshot = view.snapshot()
                 latestOnSnapshot.value(snapshot)
@@ -2047,8 +2049,15 @@ private fun LibmpvPlayerSurface(
                 if (property == "sub-text" || property == "sid") view.updateStyledSubtitle()
             }
             override fun eventProperty(property: String, value: Double) {
-                if (property == "duration" || property == "time-pos" || property == "speed") {
-                    dispatchSnapshot()
+                when (property) {
+                    "duration", "speed" -> dispatchSnapshot()
+                    "time-pos" -> {
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        val prev = lastTimePosDispatchMs.get()
+                        if (now - prev >= 200L && lastTimePosDispatchMs.compareAndSet(prev, now)) {
+                            dispatchSnapshot()
+                        }
+                    }
                 }
             }
             override fun eventProperty(property: String, value: MPVNode) {

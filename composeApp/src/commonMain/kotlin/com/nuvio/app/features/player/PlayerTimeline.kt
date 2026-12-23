@@ -158,7 +158,12 @@ internal fun PlayerTimeline(
     )
 
     val sliderState = remember(rangeEnd) { SliderState(trackRange = 0f..rangeEnd) }
-    sliderState.value = displayedPositionMs.coerceIn(0L, durationMs).toFloat()
+    val targetValue = displayedPositionMs.coerceIn(0L, durationMs).toFloat()
+    androidx.compose.runtime.SideEffect {
+        if (!isInteracting && sliderState.value != targetValue) {
+            sliderState.value = targetValue
+        }
+    }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box {
