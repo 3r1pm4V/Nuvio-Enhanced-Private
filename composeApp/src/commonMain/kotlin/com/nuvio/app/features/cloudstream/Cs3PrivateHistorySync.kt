@@ -80,8 +80,7 @@ internal object Cs3HistorySync {
     internal fun dismissHistoryItem(parentMetaId: String, videoId: String = parentMetaId) {
         val titleKey = when {
             Cs3HistoryIdentity.isDisplay(parentMetaId) -> parentMetaId.removePrefix("cs3history:")
-            Cs3HistoryIdentity.isPorted(parentMetaId) -> Cs3HistoryIdentity.portedTitleKey(parentMetaId)
-            Cs3HistoryIdentity.isLocal(parentMetaId) -> Cs3HistoryIdentity.titleKey(parentMetaId)
+            Cs3HistoryIdentity.isLocal(parentMetaId) -> Cs3HistoryIdentity.titleKey(parentMetaId, _state.value.scopeKey)
             else -> null
         } ?: return
         val current = _state.value
