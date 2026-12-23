@@ -35,6 +35,8 @@ object InAppLogger {
     val maxRetainedEntries: Int = DEFAULT_MAX_LOG_LINES
 
     private val maxLines = DEFAULT_MAX_LOG_LINES
+    private val entryRing = ArrayDeque<InAppLogEntry>(maxLines + 1)
+    private val lineRing = ArrayDeque<String>(maxLines + 1)
     private val _entries = MutableStateFlow<List<InAppLogEntry>>(emptyList())
     private val _lines = MutableStateFlow<List<String>>(emptyList())
 
@@ -143,6 +145,8 @@ object InAppLogger {
 
     fun clear() {
         synchronized(logLock) {
+            entryRing.clear()
+            lineRing.clear()
             _entries.value = emptyList()
             _lines.value = emptyList()
         }
@@ -150,26 +154,14 @@ object InAppLogger {
 
     private fun appendEntry(entry: InAppLogEntry) {
         synchronized(logLock) {
-            val current = _entries.value
-            val updated = if (current.size < maxLines) {
-                current + entry
-            } else {
-                val trimmed = current.toMutableList()
-                trimmed.subList(0, current.size - maxLines + 1).clear()
-                trimmed.add(entry)
-                trimmed
+            if (entryRing.size >= maxLines) {
+                entryRing.removeFirst()
+                lineRing.removeFirst()
             }
-            _entries.value = updated
-            val currentLines = _lines.value
-            val updatedLines = if (currentLines.size < maxLines) {
-                currentLines + entry.line
-            } else {
-                val trimmedLines = currentLines.toMutableList()
-                trimmedLines.subList(0, currentLines.size - maxLines + 1).clear()
-                trimmedLines.add(entry.line)
-                trimmedLines
-            }
-            _lines.value = updatedLines
+            entryRing.addLast(entry)
+            lineRing.addLast(entry.line)
+            _entries.value = entryRing.toList()
+            _lines.value = lineRing.toList()
         }
     }
 

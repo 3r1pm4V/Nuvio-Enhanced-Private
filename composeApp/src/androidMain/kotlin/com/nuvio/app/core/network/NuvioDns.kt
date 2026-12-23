@@ -48,8 +48,9 @@ internal object NuvioDns : Dns {
         }
         if (cache.size >= 256) {
             cache.entries.removeIf { it.value.expiresAtMs <= now }
-            if (cache.size >= 256) {
-                cache.clear()
+            while (cache.size >= 256) {
+                val oldestKey = cache.entries.minByOrNull { it.value.expiresAtMs }?.key ?: break
+                cache.remove(oldestKey)
             }
         }
         cache[key] = CachedLookup(answer.addresses, now + answer.ttlSeconds.coerceIn(60L, 3_600L) * 1_000L)
