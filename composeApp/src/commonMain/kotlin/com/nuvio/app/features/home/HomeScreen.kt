@@ -614,7 +614,11 @@ fun HomeScreen(
                     ?.let { com.nuvio.app.features.cloudstream.Cs3HistoryRow.from(it, privateCs3History.scopeKey) }
             })
     }
-    val privateRows = privateCs3History.visibleRows(activeProfileId)
+    val privateRows = remember(
+        privateCs3History,
+        activeProfileId,
+        continueWatchingPreferences.dismissedNextUpKeys,
+    ) { privateCs3History.visibleRows(activeProfileId) }
     val cs3Groups = remember(mergedContinueWatchingItems, watchProgressUiState.entries, privateRows) {
         groupCs3ContinueWatching(mergedContinueWatchingItems, watchProgressUiState.entries, privateRows)
     }
@@ -631,12 +635,16 @@ fun HomeScreen(
         if (group != null && group.members.size > 1) selectedCs3Group = item.parentMetaId to item.videoId
         else openHistoryMember(item)
     }
+    val removeHistoryMember: (ContinueWatchingItem) -> Unit = { member ->
+        Cs3HistorySync.dismissHistoryItem(member.parentMetaId, member.videoId)
+        if (!Cs3HistoryIdentity.isDisplay(member.parentMetaId)) {
+            WatchProgressRepository.removeProgress(contentId = member.parentMetaId)
+        }
+    }
     val safeCs3LongPress: (ContinueWatchingItem) -> Unit = { item ->
         val group = cs3Groups.firstOrNull { it.representative == item }
         if (group != null && group.members.size > 1) selectedCs3Group = item.parentMetaId to item.videoId
-        else if (Cs3HistoryIdentity.isDisplay(item.parentMetaId)) {
-            NuvioToastController.show("This CS3 history entry is display-only.")
-        } else onContinueWatchingLongPress?.invoke(item)
+        else onContinueWatchingLongPress?.invoke(item)
     }
     if (selectedGroup != null && selectedGroup.members.size > 1) {
         val colors = MaterialTheme.colorScheme
@@ -654,16 +662,37 @@ fun HomeScreen(
                             val elapsed = member.resumePositionMs / 1000L
                             val minutes = elapsed / 60
                             val seconds = elapsed % 60
-                            TextButton(onClick = {
-                                selectedCs3Group = null
-                                openHistoryMember(member)
-                            }) {
-                                Text(cs3ContinueWatchingSource(member, watchProgressUiState.entries, privateRows) +
-                                    " · " + minutes + "m " + seconds + "s", color = colors.onSurface)
+                            androidx.compose.foundation.layout.Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            ) {
+                                TextButton(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        selectedCs3Group = null
+                                        openHistoryMember(member)
+                                    },
+                                ) {
+                                    Text(cs3ContinueWatchingSource(member, watchProgressUiState.entries, privateRows) +
+                                        " · " + minutes + "m " + seconds + "s", color = colors.onSurface)
+                                }
+                                TextButton(onClick = {
+                                    val remaining = selectedGroup.members.size - 1
+                                    removeHistoryMember(member)
+                                    if (remaining <= 0) selectedCs3Group = null
+                                }) {
+                                    Text("Remove", color = colors.onSurfaceVariant)
+                                }
                             }
                         }
                     }
                 }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    selectedGroup.members.forEach(removeHistoryMember)
+                    selectedCs3Group = null
+                }) { Text("Remove all", color = colors.onSurfaceVariant) }
             },
             confirmButton = {
                 TextButton(onClick = { selectedCs3Group = null }) { Text("Close", color = colors.onSurface) }
